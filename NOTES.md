@@ -5430,3 +5430,9 @@ User: "Did our previous commits have copyrighted code?", then "Fix them". Every 
 
 `docs.yml` builds the docs and publishes them for every change to `docs/` on `main`. The base path comes from GitHub through `DOCS_BASE`
 (`config.mjs`); without it the site is served from `/` as before. Pages must be set to "GitHub Actions" once in the repository settings.
+
+## Dev builds of the builder on GitHub (2026-12-26)
+
+`release.yml` (now "Builder package") also runs for pushes to `main` that change the sources. Those zips, and ones started by hand, are dev
+builds: `package_builder.py --dev <commit>` puts the commit in the file name and `README.txt`. The version inside stays 0.1.0.
+The workflow has not run on GitHub yet.

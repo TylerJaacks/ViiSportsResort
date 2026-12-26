@@ -183,7 +183,7 @@ def host_triple():
     return re.search(r"^host: (.+)$", version, re.M)[1]
 
 
-def readme(version):
+def readme(version, dev=None):
     name = "ViiSportsBuilder.exe" if WINDOWS else "ViiSportsBuilder"
     needs = """  - 64-bit Windows 10 or 11, a Vulkan graphics card, about 10 GB of free space and an internet connection
   - the Visual C++ runtime: https://aka.ms/vs/17/release/vc_redist.x64.exe""" if WINDOWS else """  - about 10 GB of free space and an internet connection
@@ -192,7 +192,8 @@ def readme(version):
 
 THIS SYSTEM IS UNTESTED. Building and playing have only been tried on Windows."""
     place = "somewhere with a short path that you can write to, such as C:\\ViiSports" if WINDOWS else "somewhere that you can write to"
-    return f"""ViiSports Builder {version}
+    title = f"{version}, dev build of commit {dev}. Not a release: it may not work." if dev else version
+    return f"""ViiSports Builder {title}
 
 This project is written entirely by AI: the code and documentation were written by AI and no human has reviewed the
 code. Back up anything you care about.
@@ -263,7 +264,10 @@ def main():
     parser = argparse.ArgumentParser(description="Makes a release of the desktop builder for this system.")
     parser.add_argument("--dawn-from", type=Path, metavar="ZIP", help="take Dawn from a Windows release of the builder")
     parser.add_argument("--quest-kit-from", type=Path, metavar="ZIP", help="take the Quest part from a Windows release of the builder")
+    parser.add_argument("--dev", metavar="COMMIT", help="mark it as a dev build of this commit, in the file name and README.txt")
     options = parser.parse_args()
+    if options.dev and not re.fullmatch(r"[0-9a-f]{7,40}", options.dev):
+        parser.error("--dev needs a commit hash")
     version = project_version()
     rid = target()
     app, work = RELEASE / "ViiSportsBuilder", RELEASE / "work"
@@ -287,11 +291,12 @@ def main():
     build_builder(app)
     crate_licences(app)
     shutil.copy(ROOT / "LICENSE", app / "LICENSE.txt")
-    (app / "README.txt").write_text(readme(version), "utf-8")
+    (app / "README.txt").write_text(readme(version, options.dev), "utf-8")
     print("== check", flush=True)
     check(app, work)
     print("== archive", flush=True)
-    archive = pack(app, f"ViiSportsBuilder-{version}-{rid}")
+    label = f"{version}-dev.{options.dev}" if options.dev else version
+    archive = pack(app, f"ViiSportsBuilder-{label}-{rid}")
     shutil.rmtree(work)
     print(f"{archive} ({archive.stat().st_size / 1e6:.0f} MB)")
     print("SHA-256", hashlib.sha256(archive.read_bytes()).hexdigest())

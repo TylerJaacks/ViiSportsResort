@@ -1,21 +1,33 @@
-# Makes the Windows release of the desktop builder, with everything compiled that does not need the game.
+# Makes the Windows package of the desktop builder, with everything compiled that does not need the game.
 # No game data is used: the Quest part is built with an empty stand-in for the game (tools/quest_kit.py).
 #
-#   By hand (Run workflow): the zip is kept as an artifact of the run.
-#   A tag such as v0.1.0:   the zip also goes into a draft release, which only you can publish.
+#   A push to main, or by hand (Run workflow): a dev build, named after its commit and kept for 30 days as an
+#                                              artifact of the run.
+#   A tag such as v0.1.0:                      a release, which goes into a draft that only you can publish.
 #
 # Dawn takes most of the time and is kept in the cache. A tag can only use what a run on the default branch has
-# cached, so run this there by hand before tagging.
-name: Builder release
+# cached, so let a dev build finish there before tagging.
+name: Builder package
 
 on:
   push:
     tags: ["v*"]
+    branches: [main]
+    paths:  # not looked at for tags
+      - .github/workflows/release.yml
+      - LICENSE
+      - THIRD-PARTY-NOTICES.md
+      - projects/**
+      - src/**
+      - "!src/translator/tests/**"
+      - tools/**
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# One at a time for each branch. A run is never stopped, so that Dawn gets into the cache; of those waiting, only the
+# newest is kept.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 
@@ -92,7 +104,12 @@ jobs:
         run: python tools/quest_kit.py
 
       - name: Package
-        run: python tools/package_builder.py
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            python tools/package_builder.py
+          else
+            python tools/package_builder.py --dev "${GITHUB_SHA::7}"
+          fi
 
       - uses: actions/upload-artifact@v7
         with:
@@ -100,6 +117,7 @@ jobs:
           path: build/release/ViiSportsBuilder-*-win-x64.zip
           if-no-files-found: error
           compression-level: 0
+          retention-days: 30
 
   draft:
     if: github.ref_type == 'tag'

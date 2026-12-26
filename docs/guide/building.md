@@ -136,13 +136,17 @@ On Linux and macOS (**never tried**) there is no Windows build of Dawn, so take 
 
 ### With GitHub Actions
 
-Neither workflow needs a disc, fonts or any secret.
+No workflow needs a disc, fonts or any secret.
 
 - **Builder tests** (`.github/workflows/builder.yml`) tests the builder on every push to `main` and every pull request that
   changes it.
-- **Builder release** (`.github/workflows/release.yml`) makes the Windows zip. Started by hand (**Run workflow**) it keeps the zip
-  with the run. For a tag it also puts it in a **draft** release, which you check and publish yourself. The tag must be `v` and the
-  version, such as `v0.1.0`.
+- **Builder package** (`.github/workflows/release.yml`) makes the Windows zip:
+  - For a push to `main` that changes the sources, or started by hand (**Run workflow**), it is a **dev build**, such as
+    `ViiSportsBuilder-0.1.0-dev.1a2b3c4-win-x64.zip`. Find it at the bottom of the run's page under **Artifacts**. It is kept
+    for 30 days, and GitHub only lets you download it when you are signed in. Dev builds are not tested by anyone.
+  - For a tag it goes into a **draft** release, which you check and publish yourself. The tag must be `v` and the version, such
+    as `v0.1.0`.
+- **Docs** (`.github/workflows/docs.yml`) publishes these pages to GitHub Pages when they change on `main`.
 
-Run **Builder release** by hand on `main` before the first tag, and again after a change to how Dawn is built. Dawn takes
-most of the time; it is then kept in the cache, which a tag can only read from the default branch.
+Let a dev build finish on `main` before the first tag, and again after a change to how Dawn is built. Dawn takes most of the
+time; it is then kept in the cache, which a tag can only read from the default branch.
