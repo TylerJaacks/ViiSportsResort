@@ -118,6 +118,18 @@ Run step 5 again afterwards to put the text in the game's folder.
 Only needed when `projects/wsr/recomp.yml` changes: repeat the `translate-recursive` command from step 3, then
 step 5.
 
+## Running the docs
+
+These pages are a [VitePress](https://vitepress.dev) site in `docs/`. It needs Node.js.
+
+```powershell
+npm install --prefix docs
+```
+
+```powershell
+npm run dev --prefix docs
+```
+
 ## Releasing the desktop builder
 
 Makes the archive for the system it runs on, on Windows `build\release\ViiSportsBuilder-<version>-win-x64.zip`. The
