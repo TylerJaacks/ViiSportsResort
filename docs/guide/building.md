@@ -1,4 +1,9 @@
-# How to build (Windows x64)
+# Manual building (Windows x64)
+
+::: tip Only want to play?
+Use the [desktop builder](/guide/builder). It runs all of these steps for you and downloads the tools, without a clone. This
+page is for working on the code, or for running each step yourself.
+:::
 
 ::: danger Written entirely by AI
 The build scripts and these steps were written by AI. They come from a working development machine and have
@@ -26,8 +31,7 @@ The build scripts and these steps were written by AI. They come from a working d
 You also need a Vulkan GPU, a lot of RAM for the translated code (development used 64 GB; lower the job count
 below if you have less), and a headset with an OpenXR runtime such as SteamVR or Meta Quest Link.
 
-All commands run from the repository root in PowerShell. The [desktop builder](/guide/builder) runs the steps
-below for you and downloads the tools in the table, except .NET and Python. Its release needs no clone at all.
+All commands run from the repository root in PowerShell.
 
 ## 1. Extract your disc
 

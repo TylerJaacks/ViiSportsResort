@@ -5,9 +5,11 @@ AI-written software that moves the view and asks you to swing your arms. Clear y
 straps, and stop if the motion makes you unwell.
 :::
 
+If you do not have the game yet, make it with the [desktop builder](/guide/builder).
+
 Start your OpenXR runtime (SteamVR, Meta Quest Link, ...), put the headset on and start
 `ViiSportsResort.exe`. The game only runs in VR: without a headset it shows a message and closes. Menus appear as a floating screen; sports put you in first person. The desktop window
-mirrors the left eye. The [desktop builder](/guide/builder)'s Play page can start it too.
+mirrors the left eye. The builder's [Play page](/guide/builder#play) can start it too.
 
 ## Controls common to every sport
 
@@ -43,7 +45,7 @@ Every teleport, snap turn and recenter blinks the view black for a moment.
 | `[vr] mirror_view`             | What the desktop window shows: `left`, `right`, `both`, `normal` or `none`                                                                                                                                                                                          |
 | `[audio] volume`, `muted`      | Volume from `0.0` to `1.0`, and mute                                                                                                                                                                                                                                |
 | `[video] show_fps`             | Frame rate in the desktop window                                                                                                                                                                                                                                    |
-| `[game] us_text`               | American text, if you [built it](/guide/building#optional-american-english-text)                                                                                                                                                                                    |
+| `[game] us_text`               | American text, if you [built it](/guide/building#optional-american-english-text) manually                                                                                                                                                                                    |
 
 All but `dvd_root` and `antialiasing` can also be changed on the builder's [Play page](/guide/builder#play).
 

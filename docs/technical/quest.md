@@ -10,7 +10,7 @@ freezes of several seconds. Golf was not tried. What is planned next is in the [
 The released desktop builder [makes the app](/guide/builder#for-quest) without any of what follows. From a clone, on Windows,
 you need:
 
-- the extracted disc and translated code from the [PC build guide](/guide/building), and the two font files in
+- the extracted disc and translated code from the [manual PC build](/guide/building), and the two font files in
   `build/out`. Compiling the PC version is not needed; the libraries are downloaded to `build/quest-deps`
 - [Android Studio](https://developer.android.com/studio), whose Java is used, and in its SDK Manager **NDK 29.0.14206865**
   and **CMake 4.1.2** (tick *Show Package Details*)

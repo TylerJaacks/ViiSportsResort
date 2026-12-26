@@ -27,6 +27,26 @@ translated game code. Not affiliated with or endorsed by Nintendo.
 | Canoeing                                  | New; played in a headset, one ride stuttered     |
 | Air Sports (Skydiving, Island Flyover)    | Skydiving parked, can cause strong nausea; Island Flyover new, felt good |
 
+## Quick start
+
+Use the **[desktop builder](docs/guide/builder.md)**: a Windows app that makes the game from your own disc image, for PC VR or
+Quest, and starts it. It downloads the compiler and other tools itself, and also manages your Miis and saves.
+
+There is no release yet. When there is, it will be on the [releases page](https://github.com/meponderR/ViiSportsResort/releases). Until then you can
+download an untested [dev build](https://github.com/meponderR/ViiSportsResort/actions/workflows/release.yml?query=branch%3Amain+is%3Asuccess)
+while signed in to GitHub: open the newest run and look under **Artifacts**.
+
+1. Get your own disc image (PAL `RZTP01`, Rev 0), your Wii's two system font files, and the
+   [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+2. Unpack the builder to a short path such as `C:\ViiSports` and start `ViiSportsBuilder.exe`.
+3. On **Build**, choose the disc image, add the fonts and press **Build**. Choose **Quest** at the top first to play without a PC.
+4. On **Miis**, make your own Mii.
+5. Start your headset's OpenXR runtime and press **Play**.
+
+The [full quick start](docs/guide/builder.md#quick-start) lists everything you need.
+
+To work on the code, or to run each step yourself, see [manual building](docs/guide/building.md).
+
 ## Documentation
 
 The docs are at **<https://meponderr.github.io/ViiSportsResort/>**. They are a [VitePress](https://vitepress.dev) site in
@@ -41,9 +61,9 @@ npm run dev --prefix docs
 ```
 
 - [Goal of the project](docs/about/goal.md)
-- [How to build](docs/guide/building.md)
 - [The desktop builder, launcher and Mii manager](docs/guide/builder.md)
 - [Playing: setup and controls](docs/guide/playing.md)
+- [Manual building](docs/guide/building.md)
 - [Sports: changes from vanilla, controls, opinionated changes](docs/sports/index.md)
 - [Technical writeup](docs/technical/index.md)
 

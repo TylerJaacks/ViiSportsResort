@@ -9,8 +9,8 @@ hero:
     alt: ViiSports Resort logo
   actions:
     - theme: brand
-      text: How to build
-      link: /guide/building
+      text: Quick start
+      link: /guide/builder#quick-start
     - theme: alt
       text: Sports
       link: /sports/
@@ -19,7 +19,7 @@ hero:
       link: /technical/
 features:
   - title: You bring the game
-    details: No disc image, assets or game code are included. You need your own PAL copy (RZTP01).
+    details: No disc image, assets or game code are included. You need your own PAL copy (RZTP01), and the desktop builder makes the game from it.
   - title: First person, in stereo
     details: You stand where your Mii stands. Swords, clubs, paddles, discs and balls follow your controllers.
   - title: Unfinished

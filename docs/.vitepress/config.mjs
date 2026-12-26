@@ -21,7 +21,7 @@ export default defineConfig({
         search: { provider: "local" },
         nav: [
             { text: "Goal", link: "/about/goal" },
-            { text: "Build", link: "/guide/building" },
+            { text: "Desktop builder", link: "/guide/builder" },
             { text: "Sports", link: "/sports/" },
             { text: "Technical", link: "/technical/" },
         ],
@@ -30,9 +30,10 @@ export default defineConfig({
                 text: "Start here",
                 items: [
                     { text: "Goal of the project", link: "/about/goal" },
-                    { text: "How to build", link: "/guide/building" },
+                    { text: "Quick start", link: "/guide/builder#quick-start" },
                     { text: "The desktop builder", link: "/guide/builder" },
                     { text: "Playing: setup and controls", link: "/guide/playing" },
+                    { text: "Manual building", link: "/guide/building" },
                     { text: "Credits", link: "/about/credits" },
                 ],
             },

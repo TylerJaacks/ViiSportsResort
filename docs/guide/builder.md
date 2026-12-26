@@ -4,7 +4,10 @@
 The builder was written by AI. Back up anything you care about before letting it touch it.
 :::
 
-An app with four pages: **Play** starts the game, **Build** makes it from your own disc, **Miis** edits the Miis
+**This is the way to get the game.** You bring your disc image and fonts; the builder does the rest. If you want to work on
+the code or run each step yourself, see [Manual building](/guide/building).
+
+It is an app with four pages: **Play** starts the game, **Build** makes it from your own disc, **Miis** edits the Miis
 on the game's virtual NAND, and **Saves** backs up your progress and moves it to and from a Quest. It is written in Rust with [Tauri](https://tauri.app).
 
 | System       | State                                                                                      |
@@ -16,10 +19,34 @@ The game itself is a Windows program. On Linux and macOS the builder is meant to
 start it with Wine (`wine` on the `PATH`, or the program named in the `VIISPORTS_WINE` variable) or Steam's Proton.
 The game needs an OpenXR headset, which plain Wine probably cannot give it, so Proton is the likelier way to play.
 
+## Quick start
+
+You need, on Windows:
+
+- your own disc image of *Wii Sports Resort*, PAL `RZTP01`, Rev 0 (`.rvz`, `.iso` or `.wbfs`)
+- your Wii's system fonts, `font_western.bin` and `font_japanese.bin`
+- a Vulkan graphics card, a VR headset with an OpenXR runtime (or a Quest), about 10 GB of free space and an internet connection
+- the [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe)
+
+Then:
+
+1. [Get the builder](#getting-it), unpack it to a short path you can write to, such as `C:\ViiSports`, and start
+   `ViiSportsBuilder.exe`.
+2. On the **Build** page, choose your disc image, add the two fonts and press **Build**. For a Quest without a PC, choose
+   [**Quest**](#for-quest) at the top first.
+3. On the **Miis** page, make your own Mii.
+4. Start your headset's OpenXR runtime and press **Play**. The controls are in [Playing](/guide/playing).
+
 ## Getting it
 
-**The release** is an archive that needs no clone, .NET, Python or Visual Studio. Unpack it to a short path you can write
-to, such as `C:\ViiSports`, and start `ViiSportsBuilder.exe`.
+::: warning No release yet
+The first release will be on the [releases page](https://github.com/meponderR/ViiSportsResort/releases). Until then there are
+[dev builds](https://github.com/meponderR/ViiSportsResort/actions/workflows/release.yml?query=branch%3Amain+is%3Asuccess):
+sign in to GitHub, open the newest run and download the zip under **Artifacts**. They are made automatically from the newest
+code and nobody has tested them.
+:::
+
+**The release** is an archive that needs no clone, .NET, Python or Visual Studio.
 
 | In the folder          | What it is                                                                                         |
 | ---------------------- | -------------------------------------------------------------------------------------------------- |
@@ -31,9 +58,7 @@ to, such as `C:\ViiSports`, and start `ViiSportsBuilder.exe`.
 | `mii-backups\`         | Backups of the Mii database                                                                        |
 | `save-backups\`        | Backups of your saves, with their Miis                                                             |
 
-You bring the disc image and the two font files. On Windows you also need the
-[Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe), and everywhere about 10 GB of free space and an internet
-connection. `kit\build` and `kit\tools\portable-tools` can be deleted after a build; a later build makes them again.
+`kit\build` and `kit\tools\portable-tools` can be deleted after a build; a later build makes them again.
 The release can also build the [Quest version](#for-quest).
 
 **From a clone** it needs [Rust](https://rustup.rs) 1.91 or newer, the .NET SDK (8 or newer) and Python. The game then
@@ -73,7 +98,7 @@ Nothing is moved or deleted, so saves, settings, Miis and fonts stay in the old 
 ## Build
 
 Choose your disc image, then press **Build**. The page lists what is missing and runs the steps of
-[How to build](/guide/building). Steps already done are left unticked; tick one to run it again. At the top you can switch
+[Manual building](/guide/building) for you. Steps already done are left unticked; tick one to run it again. At the top you can switch
 from **Desktop** to **Quest**. The log is also written to `build/logs/builder.log`.
 
 The first step downloads the compiler and other tools that are missing (about 250 MB, from their GitHub releases) and
