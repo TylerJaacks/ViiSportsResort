@@ -14,7 +14,7 @@ The code behind every [opinionated change](/sports/), by sport. Functions are in
 | No end-of-point screen wipe in VR | `WsrWipeStart_80267084` in `wsr_vr_policy.cpp` (wipe type 6 only) |
 | World scaled to the player | Per-sport rigs (`wsr_vr_<sport>.h`), used in `MkwVRFirstPersonGetAnchor` (`wsr_vr_policy.cpp`) |
 | Thumbstick walking and snap turning | `MkwVRFirstPersonGetAnchor` (`wsr_vr_policy.cpp`), with the per-sport rigs |
-| American English text and units | `tools/make_us_text.py`, `dvd.cpp`, `WsrWithUsUnits` |
+| American English text and units | `tools/make_us_text.py`, `us_text.rs` (builder), `dvd.cpp`, `WsrWithUsUnits` |
 | Shorter freezes at scene starts and camera cuts; parts of the picture can appear a moment later instead | `CopyTextureRef::redrawn` (`GXFrameBuffer.cpp`), `kRedrawnCopyPipelineWaitMs` (`gfx/common.cpp`), `wait_pipeline_impl` (`pipeline_cache.cpp`) |
 | Smooth edges in the headset | `[vr] antialiasing` (`runtime_config.h`), `AuroraConfig::eyeMsaa`, `ensure_stereo_eye_target` (`aurora.cpp`), `eyeSamples` in the stereo pipelines (`command_processor.cpp`) |
 | The desktop window takes the headset view's shape | `request_mirror_window_aspect` (`aurora.cpp`), `apply_requested_aspect` (`window.cpp`) |
@@ -135,7 +135,7 @@ In `wsr_vr_basketball.cpp`, with the rig in `wsr_vr_basketball.h`.
 | Passes go where the ball is thrown | `BskRelease`, `WsrBskCarrierInput_8050b4d4`, `WsrBskPassLaunch_80525244` |
 | Thrown shots are rated like the original's flick | `BskShotVelocity` |
 | Balls are taken from the rack by hand | `WsrBskRackPickup_80532c58` |
-| Contest hints reworded | `tools/make_us_text.py` `VR_TEXT` |
+| Contest hints reworded | `VR_TEXT` in `tools/make_us_text.py` and `us_text.rs` (builder) |
 | No tutorial boxes | `WsrBskContestHints_8053e634`, `WsrBskPickupHints_8053e160` |
 | No pass button pictures | `WsrBskPassIcons_8051f1f8`, `WsrBskPassAdvice_8053607c` |
 | Lifting the ball to eye height starts the shot | `BskRaise` |

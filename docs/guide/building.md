@@ -111,7 +111,7 @@ disc (`RZTE01`). The original files are not changed.
 python tools/make_us_text.py disc/wii_sports_resort_usa.rvz build/extracted
 ```
 
-Run step 5 again afterwards to put the text in the game's folder.
+The [desktop builder](/guide/builder#american-english-text) does the same without Python. Run step 5 again afterwards to put the text in the game's folder.
 
 ## Re-translating
 

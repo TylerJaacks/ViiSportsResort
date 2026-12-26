@@ -146,6 +146,9 @@ impl Workspace {
     pub fn default_disc(&self) -> PathBuf {
         self.at("disc/wii_sports_resort.rvz")
     }
+    pub fn default_us_disc(&self) -> PathBuf {
+        self.at("disc/wii_sports_resort_usa.rvz")
+    }
 }
 
 /// Not canonicalize: on Windows that gives a \\?\ path, which CMake and the translator do not accept. Collecting the

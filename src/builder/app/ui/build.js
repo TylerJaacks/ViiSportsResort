@@ -3,6 +3,7 @@ import { $, ask, el, guarded, icon, invoke, listen, onClick, pickFiles, segmente
 const MAX_LOG = 400_000;
 let info = null;
 let disc = "";
+let usDisc = "";
 let quest = false;
 let running = null; // { started, steps, current } while a build runs
 let clock = null;
@@ -10,6 +11,7 @@ let clock = null;
 export function begin(start) {
   info = start;
   disc = start.defaultDisc;
+  usDisc = start.defaultUsDisc;
   $("jobs").value = start.defaultJobs;
   $("targets").hidden = !start.questAvailable;
   if (start.os !== "windows")
@@ -25,6 +27,7 @@ export const enter = () => (running ? undefined : refresh());
 const options = () => ({
   quest,
   disc,
+  usDisc,
   smokeTest: $("smoke").checked,
   jobs: Number($("jobs").value) || info.defaultJobs,
   install: $("install").checked,
@@ -49,10 +52,10 @@ async function refresh() {
 function requirement(r) {
   const mark = r.ok ? icon("check", "mark good") : r.optional ? icon("dot", "mark") : icon("cross", "mark bad");
   const item = el("li", {}, mark, el("span", {}, el("strong", { textContent: r.name }), el("small",
-    r.id === "disc" && r.ok ? { textContent: r.detail.split(/[\\/]/).pop(), title: r.detail } : { textContent: r.detail })));
-  const action = { disc: chooseDisc, fonts: addFonts }[r.id];
+    ["disc", "us-disc"].includes(r.id) && r.ok ? { textContent: r.detail.split(/[\\/]/).pop(), title: r.detail } : { textContent: r.detail })));
+  const action = { disc: () => chooseDisc(false), "us-disc": () => chooseDisc(true), fonts: addFonts }[r.id];
   if (action) {
-    const button = el("button", { textContent: r.ok ? "Change" : r.id === "disc" ? "Choose" : "Add", disabled: running !== null });
+    const button = el("button", { textContent: r.ok ? "Change" : r.id === "fonts" ? "Add" : "Choose", disabled: running !== null });
     button.addEventListener("click", () => guarded(action));
     item.append(button);
   }
@@ -82,10 +85,12 @@ function step(s) {
   return item;
 }
 
-async function chooseDisc() {
-  const file = await pickFiles({ title: "Your Wii Sports Resort disc image", filters: [{ name: "Disc images", extensions: ["rvz", "iso", "wbfs"] }, { name: "All files", extensions: ["*"] }] });
+async function chooseDisc(american) {
+  const title = american ? "Your American Wii Sports Resort disc image" : "Your Wii Sports Resort disc image";
+  const file = await pickFiles({ title, filters: [{ name: "Disc images", extensions: ["rvz", "iso", "wbfs"] }, { name: "All files", extensions: ["*"] }] });
   if (!file) return;
-  disc = file;
+  if (american) usDisc = file;
+  else disc = file;
   await refresh();
 }
 

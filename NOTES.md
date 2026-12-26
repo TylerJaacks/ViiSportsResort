@@ -5436,3 +5436,16 @@ User: "Did our previous commits have copyrighted code?", then "Fix them". Every 
 `release.yml` (now "Builder package") also runs for pushes to `main` that change the sources. Those zips, and ones started by hand, are dev
 builds: `package_builder.py --dev <commit>` puts the commit in the file name and `README.txt`. The version inside stays 0.1.0.
 The workflow has not run on GitHub yet.
+
+## American text in the desktop builder (2026-12-26)
+
+User: "Do we have American text extractor built in?", then "Add it".
+
+- **Builder:** `us_text.rs` is `make_us_text.py` in Rust. The step `us-text` reads `sys/boot.bin` (must start with `RZTE01`) and
+  `files/US/Message/message.carc` with `dtk vfs cp --no-decompress <disc>:<file>`, so the disc is not extracted. It writes
+  `build/extracted/text_us`, which the "build" step puts in the game folder as before.
+- **Quest:** if only `text_us` differs from the headset's `DATA`, only that folder is sent (`missing_data` in `quest.rs`), not all 850 MB.
+- **Checked:** from the `.rvz` and from an `.iso` made of it, the file is identical to the script's; two other discs and a file that is not a
+  disc are refused; `cargo test -p viisports-core`; the Build page in a browser with stand-in answers.
+- **Not checked:** a `.wbfs`; sending only the text to a real headset; the picker in the app's own window.
+- The hints in `VR_TEXT` are in both; a test compares them.

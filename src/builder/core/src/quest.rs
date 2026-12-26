@@ -1,7 +1,7 @@
 //! Everything done on the headset, with adb: installing and starting the app, sending it the game's data, and copying
 //! the save and Miis to and from it.
 use crate::process::{self, find_on_path, Cancel, Log};
-use crate::{mii_db, tools, workspace, Workspace};
+use crate::{mii_db, tools, us_text, workspace, Workspace};
 use anyhow::{bail, ensure, Context, Result};
 use std::cell::RefCell;
 use std::ffi::OsString;
@@ -150,11 +150,16 @@ impl Headset {
 
         let disc = ws.extracted();
         let there = self.shell(&format!("cd {folder}/DATA && find . -type f -exec stat -c '%s %n' {{}} +"))?.1;
-        if same_files(&listing(&disc)?, &there) {
-            log("The game data is already on the headset.");
-        } else {
-            log("Copying the game data to the headset (about 850 MB)...");
-            self.send_folder(ws, &disc, "DATA", "", log, cancel)?;
+        match missing_data(&listing(&disc)?, &there) {
+            Missing::Nothing => log("The game data is already on the headset."),
+            Missing::UsText => {
+                log("Copying the American text to the headset...");
+                self.send_folder(ws, &disc.join(US_TEXT), &format!("DATA/{US_TEXT}"), "", log, cancel)?;
+            }
+            Missing::All => {
+                log("Copying the game data to the headset (about 850 MB)...");
+                self.send_folder(ws, &disc, "DATA", "", log, cancel)?;
+            }
         }
         let nand = ws.nand()?;
         if self.has_game()? {
@@ -180,7 +185,7 @@ impl Headset {
     /// Replaces a folder of the game. It goes as one tar file, because sending folders fails on the Quest 3, and only
     /// takes the place of the old one when all of it is there.
     fn send_folder(&self, ws: &Workspace, from: &Path, name: &str, finish: &str, log: Log, cancel: &Cancel) -> Result<()> {
-        let local = ws.at("build/builder/quest").join(format!("{name}.tar"));
+        let local = ws.at("build/builder/quest").join(format!("{}.tar", name.replace('/', "-")));
         fs::create_dir_all(local.parent().unwrap())?;
         let folder = game_folder();
         let tar = format!("{folder}/{name}.tar");
@@ -284,6 +289,27 @@ pub fn same_files(here: &str, there: &str) -> bool {
         lines
     };
     sorted(here) == sorted(there)
+}
+
+/// The folder of us_text::OUT_FILE.
+const US_TEXT: &str = "text_us";
+
+#[derive(Debug, PartialEq)]
+pub enum Missing {
+    Nothing,
+    UsText,
+    All,
+}
+
+/// What to send of the disc's files, from two listings with the sizes. The American text can be added later, and is
+/// small, so everything else does not go again for it.
+pub fn missing_data(here: &str, there: &str) -> Missing {
+    if same_files(here, there) {
+        return Missing::Nothing;
+    }
+    let disc = |text: &str| text.lines().filter(|l| !l.contains(&format!(" ./{US_TEXT}/"))).collect::<Vec<_>>().join("\n");
+    let has_text = here.lines().any(|l| l.ends_with(us_text::OUT_FILE));
+    if has_text && same_files(&disc(here), &disc(there)) { Missing::UsText } else { Missing::All }
 }
 
 fn sha256(data: &[u8]) -> String {

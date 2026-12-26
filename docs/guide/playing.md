@@ -45,7 +45,7 @@ Every teleport, snap turn and recenter blinks the view black for a moment.
 | `[vr] mirror_view`             | What the desktop window shows: `left`, `right`, `both`, `normal` or `none`                                                                                                                                                                                          |
 | `[audio] volume`, `muted`      | Volume from `0.0` to `1.0`, and mute                                                                                                                                                                                                                                |
 | `[video] show_fps`             | Frame rate in the desktop window                                                                                                                                                                                                                                    |
-| `[game] us_text`               | American text, if you [built it](/guide/building#optional-american-english-text) manually                                                                                                                                                                                    |
+| `[game] us_text`               | American text, if you [added it](/guide/builder#american-english-text)                                                                                                                                                                                                       |
 
 All but `dvd_root` and `antialiasing` can also be changed on the builder's [Play page](/guide/builder#play).
 

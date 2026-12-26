@@ -16,6 +16,7 @@ pub mod saves;
 pub mod settings;
 pub mod stage;
 pub mod tools;
+pub mod us_text;
 pub mod workspace;
 
 pub use process::{Cancel, Log};

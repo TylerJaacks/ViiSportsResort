@@ -2,7 +2,7 @@ use std::fs::{self, File};
 use std::io::{Read, Write};
 use viisports_core::pipeline::{BuildOptions, Pipeline, FONT_NAMES};
 use viisports_core::process::Cancel;
-use viisports_core::quest::{install_problem, same_files};
+use viisports_core::quest::{install_problem, missing_data, same_files, Missing};
 use viisports_core::{apk, ndk, quest_build, workspace, Workspace};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
@@ -43,6 +43,34 @@ fn a_released_builder_makes_the_quest_app_without_cmake() {
 
     fs::remove_file(ws.at("tools/quest-kit/kit.json")).unwrap();
     assert!(!Pipeline::quest_available(&ws));
+}
+
+#[test]
+fn american_text_is_a_step_only_when_it_is_wanted() {
+    let (_temp, ws) = kit();
+    let ids = |us_disc: &str| {
+        let options = BuildOptions { us_disc: us_disc.into(), ..Default::default() };
+        Pipeline { ws: &ws, options: &options }.steps().iter().map(|s| (s.id, s.done)).collect::<Vec<_>>()
+    };
+    assert!(ids("").iter().all(|s| s.0 != "us-text"));
+    assert_eq!(ids("usa.rvz")[1..3], [("extract", false), ("us-text", false)]);
+    fs::create_dir_all(ws.at("build/extracted/text_us/EN/Message")).unwrap();
+    fs::write(ws.at("build/extracted/text_us/EN/Message/message.carc"), "x").unwrap();
+    assert_eq!(ids("")[2], ("us-text", true));
+}
+
+#[test]
+fn american_text_goes_to_the_headset_without_the_rest() {
+    let disc = "5 ./sys/main.dol\n7 ./files/a.bin\n";
+    let text = "9 ./text_us/EN/Message/message.carc\n";
+    let both = format!("{text}{disc}");
+    assert_eq!(missing_data(&both, &both), Missing::Nothing);
+    assert_eq!(missing_data(&both, disc), Missing::UsText);
+    assert_eq!(missing_data(&both, &both.replace("9 ", "8 ")), Missing::UsText);
+    assert_eq!(missing_data(&both, "5 ./sys/main.dol"), Missing::All);
+    assert_eq!(missing_data(&both, ""), Missing::All);
+    // Without the text here, the headset's own stays only until the next full copy, as with any other file.
+    assert_eq!(missing_data(disc, &both), Missing::All);
 }
 
 #[test]

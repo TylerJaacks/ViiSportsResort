@@ -1,5 +1,5 @@
 //! Runs the builder's steps without its window, for testing a kit or a checkout from a terminal:
-//! cargo run --release --example build -- <kit or checkout> [disc image] [--smoke-test] [--list]
+//! cargo run --release --example build -- <kit or checkout> [disc image] [--us-disc=<image>] [--smoke-test] [--list]
 //! With --editor it only sets up the Mii editor.
 use viisports_core::pipeline::{BuildOptions, Pipeline};
 use viisports_core::{Cancel, Workspace};
@@ -12,6 +12,7 @@ fn main() -> anyhow::Result<()> {
     }
     let options = BuildOptions {
         disc: paths.get(1).cloned().unwrap_or_default(),
+        us_disc: flags.iter().find_map(|f| f.strip_prefix("--us-disc=")).unwrap_or_default().into(),
         smoke_test: flags.iter().any(|f| f == "--smoke-test"),
         ..Default::default()
     };

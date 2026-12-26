@@ -1,9 +1,10 @@
 //! The steps of docs/guide/building.md.
+use crate::config::write_atomic;
 use crate::process::{self, find_on_path, Cancel, Log};
 use crate::quest::{adb, android_sdk, Headset};
 use crate::workspace::slashes;
-use crate::{launcher, ndk, quest_build, stage, tools, Workspace};
-use anyhow::{bail, ensure, Result};
+use crate::{launcher, ndk, quest_build, stage, tools, us_text, Workspace};
+use anyhow::{bail, ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::ffi::OsString;
 use std::fs;
@@ -19,6 +20,8 @@ const NEEDED_GIGABYTES: u64 = 10;
 pub struct BuildOptions {
     pub quest: bool,
     pub disc: String,
+    /// The American disc image, for its text. Not needed.
+    pub us_disc: String,
     pub smoke_test: bool,
     pub jobs: usize,
     pub install: bool,
@@ -123,6 +126,10 @@ impl Pipeline<'_> {
         let mut add = |id, title, done| steps.push(Step { id, title, done });
         add("tools", "Download the build tools", self.missing_tools().is_empty() && !self.needs_ndk());
         add("extract", "Extract the disc", has("build/extracted/sys/main.dol"));
+        let us_text = self.has_us_text();
+        if us_text || !o.us_disc.is_empty() {
+            add("us-text", "Add the American text", us_text);
+        }
         // A released builder comes with these two.
         if !ws.is_kit {
             if cfg!(windows) {
@@ -169,6 +176,7 @@ impl Pipeline<'_> {
                 Ok(())
             }
             "extract" => self.extract(log, cancel),
+            "us-text" => self.add_us_text(log, cancel),
             "dawn" => script("tools/build_dawn_vulkan.ps1", &args!["-Jobs", jobs]),
             "translator" => exec(Path::new("dotnet"), &args!["build", "src/translator/Translator.sln", "-c", "Release"]),
             "translate" => {
@@ -252,6 +260,39 @@ impl Pipeline<'_> {
         Ok(fs::remove_dir_all(&partial)?)
     }
 
+    fn has_us_text(&self) -> bool {
+        self.ws.extracted().join(us_text::OUT_FILE).is_file()
+    }
+
+    /// Goes next to the disc's own files, which stay as they are. From there it gets into the game folder or to the headset.
+    fn add_us_text(&self, log: Log, cancel: &Cancel) -> Result<()> {
+        let disc = Path::new(&self.options.us_disc);
+        ensure!(disc.is_file(), "Choose your American disc image first.");
+        let pal = fs::read(self.ws.extracted().join(us_text::PAL_FILE)).context("Extract your PAL disc first")?;
+        let folder = self.ws.at("build/builder/us-text");
+        if folder.exists() {
+            fs::remove_dir_all(&folder)?;
+        }
+        fs::create_dir_all(&folder)?;
+        let result = (|| {
+            let take = |name: &str, to: &str| {
+                let mut from = disc.as_os_str().to_owned();
+                from.push(format!(":{name}"));
+                self.exec(&self.ws.at(tools::DTK), &args!["vfs", "cp", "--no-decompress", from, folder.join(to)], log, cancel)?;
+                Ok::<_, anyhow::Error>(fs::read(folder.join(to))?)
+            };
+            let head = take("sys/boot.bin", "boot.bin")?;
+            ensure!(head.starts_with(us_text::DISC_ID), "This disc is not the American Wii Sports Resort (RZTE01), but {}.",
+                String::from_utf8_lossy(&head[..head.len().min(6)]));
+            let (text, changed) = us_text::convert(&pal, &take(us_text::US_FILE, "message.carc")?)?;
+            write_atomic(&self.ws.extracted().join(us_text::OUT_FILE), &text)?;
+            log(&format!("{changed} messages now have the American wording."));
+            Ok(())
+        })();
+        let _ = fs::remove_dir_all(&folder);
+        result
+    }
+
     fn emit_shards(&self, log: Log, cancel: &Cancel) -> Result<()> {
         self.exec(&self.ws.translator(), &args!["emit-build-shards", "--project", "projects/wsr/recomp.yml",
             "--base-metadata", "build/generated/base_translation_output.json",
@@ -308,6 +349,14 @@ impl Pipeline<'_> {
             "Already extracted".into()
         } else {
             "Wii Sports Resort, PAL RZTP01, Rev 0".into()
+        });
+        let us_disc = Path::new(&self.options.us_disc);
+        add("us-disc", "American text", self.has_us_text() || us_disc.is_file(), true, if us_disc.is_file() {
+            us_disc.display().to_string()
+        } else if self.has_us_text() {
+            "Added".into()
+        } else {
+            "If you want it: from your own American disc, RZTE01".into()
         });
         if !self.quest() || ws.is_kit {
             let missing = missing_fonts(ws);

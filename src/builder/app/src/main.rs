@@ -68,6 +68,7 @@ struct Start {
     can_start_games: bool,
     default_jobs: usize,
     default_disc: String,
+    default_us_disc: String,
     built: bool,
 }
 
@@ -75,6 +76,7 @@ struct Start {
 fn start(app: State<App>) -> Start {
     let ws = app.workspace.lock().unwrap().clone();
     let ws = ws.as_ref();
+    let found = |disc: fn(&Workspace) -> PathBuf| ws.map(disc).filter(|d| d.is_file()).map_or(String::new(), |d| d.display().to_string());
     Start {
         version: env!("CARGO_PKG_VERSION"),
         root: ws.map(|w| w.root.display().to_string()),
@@ -83,7 +85,8 @@ fn start(app: State<App>) -> Start {
         quest_available: ws.is_some_and(Pipeline::quest_available),
         can_start_games: launcher::can_start_games(),
         default_jobs: pipeline::default_jobs(),
-        default_disc: ws.map(Workspace::default_disc).filter(|d| d.is_file()).map_or(String::new(), |d| d.display().to_string()),
+        default_disc: found(Workspace::default_disc),
+        default_us_disc: found(Workspace::default_us_disc),
         built: ws.is_some_and(launcher::is_built),
     }
 }

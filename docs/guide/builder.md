@@ -68,7 +68,7 @@ goes to `build\out`. Run this in `src/builder`:
 cargo run --release
 ```
 
-`cargo run --release --example build -- <kit or clone> [disc] [--smoke-test]` runs the same steps without a window.
+`cargo run --release --example build -- <kit or clone> [disc] [--us-disc=<disc>] [--smoke-test]` runs the same steps without a window.
 
 ## Play
 
@@ -105,6 +105,14 @@ The first step downloads the compiler and other tools that are missing (about 25
 checks their SHA-256. **Add** next to the fonts copies your two font files next to the game. The number of compile jobs is
 chosen from your PC's memory; lower it under **Options** if the compiler runs out.
 
+### American English text
+
+If you want the American wording and units instead of the PAL English ones, choose your own American disc image (`RZTE01`) next
+to **American text**. You still need the PAL disc: only the text comes from the American one. The step **Add the American text**
+appears and takes a second. In a game that is already built, leave the ticked steps as they are and press **Build** again.
+
+Turn it off or on with **American English text** in the game settings. The text is Nintendo's, so it is not included and you must not share it.
+
 ### For Quest
 
 The release makes the Quest app from your disc and fonts without Android Studio. Everything except the game is already
@@ -117,7 +125,7 @@ connect it over USB and allow USB debugging in it. **What you need** shows wheth
 first. The steps for the headset are switches under **Options**:
 
 - **Install on the headset** installs the app or updates it. Your saves stay.
-- **Copy the game data** sends the disc's files (about 850 MB) if they are not there yet, and the save and Miis of this computer
+- **Copy the game data** sends the disc's files (about 850 MB) if they are not there yet, or only the American text if just that is new, and the save and Miis of this computer
   if the headset has none. A later version with other settings replaces `Config.toml` on the headset and keeps yours as
   `Config.old.toml`.
 - **Launch it** starts the game. Otherwise it is in the headset's library under *Unknown sources*.
@@ -192,6 +200,9 @@ downloaded. Its library has the same layout and needs the same system libraries 
 the app is the same, and Google's `apksigner` accepts it. **That app has not been installed or played yet**, and the new steps
 for installing, copying and launching have not been run on a headset.
 
-**Not** checked: replacing the save of the Quest app itself, and playing on with a copied save; Linux and macOS; the file pickers; the editor with a real
+The American text was made from an `.rvz` and an `.iso` of the American disc and is the same, byte for byte, as what
+`tools/make_us_text.py` makes. The page for it was tried in a browser with stand-in data.
+
+**Not** checked: a `.wbfs` of the American disc; sending only the American text to a headset; replacing the save of the Quest app itself, and playing on with a copied save; Linux and macOS; the file pickers; the editor with a real
 `FFLResHigh.dat` (so the faces in the list and the 3D preview); the real tool downloads; a PC that never had any of
 this installed; and how an edited Mii looks in the game.
