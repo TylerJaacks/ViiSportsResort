@@ -29,7 +29,8 @@ translated game code. Not affiliated with or endorsed by Nintendo.
 
 ## Documentation
 
-The docs are a [VitePress](https://vitepress.dev) site in [`docs/`](docs/):
+The docs are at **<https://meponderr.github.io/ViiSportsResort/>**. They are a [VitePress](https://vitepress.dev) site in
+[`docs/`](docs/), which you can also run yourself:
 
 ```powershell
 npm install --prefix docs

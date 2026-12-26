@@ -5425,3 +5425,8 @@ User: "Did our previous commits have copyrighted code?", then "Fix them". Every 
 - **Checked:** `cargo test -p viisports-core`; build and smoke test (scene 2); a start with empty saves makes the six Miis exactly as
   computed separately, and reaches scene 1. **Not checked:** how the six faces look in the game or the editor.
 - **Older commits still hold all of this.** The 0.1.0 release zip and `tools/quest-kit` also still have the old Miis and must be made again.
+
+## Docs on GitHub Pages (2026-12-26)
+
+`docs.yml` builds the docs and publishes them for every change to `docs/` on `main`. The base path comes from GitHub through `DOCS_BASE`
+(`config.mjs`); without it the site is served from `/` as before. Pages must be set to "GitHub Actions" once in the repository settings.

@@ -1,5 +1,8 @@
 import { defineConfig } from "vitepress";
 
+// The folder the site is served from. The Docs workflow sets it to /<repository-name>/ for GitHub Pages.
+const base = process.env.DOCS_BASE || "/";
+
 const sport = (text, base, pages = []) => ({
     text,
     collapsed: true,
@@ -10,10 +13,9 @@ export default defineConfig({
     title: "ViiSports Resort",
     description: "Unofficial, VR recompilation of Wii Sports Resort. Bring your own disc.",
     lang: "en-US",
-    // Set this to '/<repository-name>/' when the site is served from a project page such as GitHub Pages.
-    base: "/",
+    base,
     srcExclude: ["**/_*.md", "**/README.md"],
-    head: [["link", { rel: "icon", type: "image/svg+xml", href: "/branding/mark.svg" }]],
+    head: [["link", { rel: "icon", type: "image/svg+xml", href: `${base}branding/mark.svg` }]],
     themeConfig: {
         logo: "/branding/mark.svg",
         search: { provider: "local" },
