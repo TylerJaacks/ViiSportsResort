@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "What the builder's own page may use, besides its commands",
+  "windows": ["main"],
+  "permissions": ["core:event:default", "dialog:allow-open", "dialog:allow-save"]
+}

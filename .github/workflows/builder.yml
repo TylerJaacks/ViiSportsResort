@@ -1,0 +1,54 @@
+# Tests the desktop builder. Nothing here needs the game.
+name: Builder tests
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - .github/workflows/builder.yml
+      - src/builder/**
+      - src/translator/src/Translator.Cli/Translator.Cli.csproj
+      - src/runtime/CMakeLists.txt
+      - src/android/app/build.gradle.kts
+      - tools/*.py
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUSTUP_TOOLCHAIN: 1.91.0  # rust-version in src/builder/Cargo.toml
+
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that every part has the same version
+        working-directory: tools
+        run: python -c "import package_builder; print(package_builder.project_version())"
+
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            src/builder/target
+          key: builder-tests-${{ env.RUSTUP_TOOLCHAIN }}-${{ hashFiles('src/builder/Cargo.lock') }}
+
+      - name: Test
+        working-directory: src/builder
+        run: cargo test --workspace --all-targets --locked

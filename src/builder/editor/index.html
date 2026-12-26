@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Everything is served locally; the editor may not reach the network. -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self' miieditor: blob: data:; script-src 'self' miieditor: 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' miieditor: 'unsafe-inline'" />
+    <title>Mii editor</title>
+    <link rel="stylesheet" href="dist/main.css" />
+    <style>
+      #idle { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+              font: 16px "Segoe UI", system-ui, sans-serif; color: #888; }
+      #idle[hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="idle">Loading the Mii editor...</div>
+    <script>
+      const global = {};
+      const process = { env: { NODE_DEBUG: false } };
+    </script>
+    <script type="module" src="dist/bridge.js"></script>
+  </body>
+</html>

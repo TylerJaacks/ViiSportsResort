@@ -1,0 +1,32 @@
+# ViiSports (Wii Sports Resort PAL RZTP01) for Meta Quest standalone.
+# Pushed by tools\quest_build.ps1 -PushData to
+# /sdcard/Android/data/org.viisports.quest/files/ViiSportsResort/Config.toml
+# Relative paths are relative to this file.
+[paths]
+dvd_root = "DATA"
+
+[video]
+graphics_api = "vulkan"
+gx_thread = true
+gx_overlap_frames = false
+widescreen = true
+force_aspect = true
+
+[vr]
+world_units_per_meter = 1.0
+hud_virtual_screen = true
+hud_distance_meters = 2.0
+hud_width_meters = 2.5
+frame_interpolation_fps = 0
+object_culling = false
+controller_mode = "gamepad"
+# Quest: controllers only (user, 2026-12-16: "Disable hand tracking for now").
+hand_tracking = false
+# Quest: fixed foveated rendering of the immersive eyes (off by default). Needs a restart from "off".
+foveation = "medium"
+refresh_rate = 72
+performance_level = "boost"
+
+[diagnostics]
+openxr_logging = true
+wsr_shape_census = false

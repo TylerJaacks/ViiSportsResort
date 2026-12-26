@@ -1,0 +1,132 @@
+# Makes the Windows release of the desktop builder, with everything compiled that does not need the game.
+# No game data is used: the Quest part is built with an empty stand-in for the game (tools/quest_kit.py).
+#
+#   By hand (Run workflow): the zip is kept as an artifact of the run.
+#   A tag such as v0.1.0:   the zip also goes into a draft release, which only you can publish.
+#
+# Dawn takes most of the time and is kept in the cache. A tag can only use what a run on the default branch has
+# cached, so run this there by hand before tagging.
+name: Builder release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  RUSTUP_TOOLCHAIN: 1.91.0  # rust-version in src/builder/Cargo.toml
+
+jobs:
+  package:
+    # Has the Visual Studio 2022 that tools/build_dawn_vulkan.ps1 asks for, and the Android SDK with NDK 29.0.14206865
+    # and CMake 4.1.2. windows-latest has a newer Visual Studio.
+    runs-on: windows-2022
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the version
+        working-directory: tools
+        run: |
+          version=$(python -c "import package_builder; print(package_builder.project_version())")
+          echo "Version $version"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the sources are version $version"
+            exit 1
+          fi
+
+      - name: Set up Rust, .NET and Java
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          dotnet new globaljson --sdk-version 9.0.300 --roll-forward latestFeature
+          dotnet --version
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+
+      - name: Download the build tools
+        working-directory: src/builder
+        run: cargo run --locked -p viisports-core --example tools
+
+      - name: Look for Dawn in the cache
+        id: dawn
+        uses: actions/cache/restore@v6
+        with:
+          # The licences are copied into the release from Dawn's sources.
+          path: &dawn |
+            tools/dawn-vulkan
+            tools/dawn-quest
+            build/dawn-vulkan-work/dawn-*/LICENSE*
+            build/dawn-vulkan-work/dawn-*/third_party/*/LICENSE*
+            build/dawn-vulkan-work/dawn-*/third_party/*/src/LICENSE*
+          key: dawn-${{ runner.os }}-${{ hashFiles('tools/build_dawn_vulkan.ps1', 'tools/build_dawn_quest.ps1', 'src/aurora-main/patches/dawn/**') }}
+
+      - name: Build Dawn for Windows
+        if: steps.dawn.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: tools/build_dawn_vulkan.ps1 -Jobs 4
+
+      - name: Build Dawn for the Quest
+        if: steps.dawn.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: tools/build_dawn_quest.ps1 -Jobs 4
+
+      - name: Keep Dawn in the cache
+        if: steps.dawn.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: *dawn
+          key: ${{ steps.dawn.outputs.cache-primary-key }}
+
+      - name: Free the space of Dawn's build
+        run: rm -rf build/dawn-vulkan-work/build build/dawn-quest-work
+
+      - name: Compile the Quest app without the game
+        run: python tools/quest_kit.py
+
+      - name: Package
+        run: python tools/package_builder.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ViiSportsBuilder-win-x64
+          path: build/release/ViiSportsBuilder-*-win-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ViiSportsBuilder-win-x64
+
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "This project is written entirely by AI, and no human has reviewed the code. Back up anything you care about."
+            echo
+            echo "Unpack the zip, start \`ViiSportsBuilder.exe\` and build the game from your own disc. No game files are included; see \`README.txt\` for what you need."
+            echo
+            echo "SHA-256:"
+            echo '```'
+            sha256sum ViiSportsBuilder-*
+            echo '```'
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" ViiSportsBuilder-* --draft --verify-tag \
+            --title "ViiSports Builder ${GITHUB_REF_NAME#v}" --notes-file notes.md

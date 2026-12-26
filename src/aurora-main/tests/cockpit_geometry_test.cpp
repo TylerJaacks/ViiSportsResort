@@ -1,0 +1,356 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// VR cockpit overlay geometry: what the hands build in the seated frame, without a GPU.
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstring>
+#include <limits>
+#include <memory>
+
+#include "gfx/cockpit.hpp"
+
+namespace {
+using aurora::gfx::cockpit::V;
+using aurora::gfx::cockpit::Vertex;
+
+bool all_finite(const std::vector<Vertex>& vertices) {
+  for (const auto& vertex : vertices) {
+    for (float value : vertex.position) {
+      uint32_t bits = 0;
+      std::memcpy(&bits, &value, sizeof(bits));
+      if ((bits & 0x7f800000u) == 0x7f800000u) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+void set_identity(float (&matrix)[12], V translation) {
+  const auto identity = aurora::gfx::cockpit::identity();
+  std::memcpy(matrix, identity.data(), sizeof(matrix));
+  matrix[3] = translation[0];
+  matrix[7] = translation[1];
+  matrix[11] = translation[2];
+}
+
+class CockpitGeometry : public ::testing::Test {
+protected:
+  void SetUp() override { clear_meshes(); }
+  void TearDown() override { clear_meshes(); }
+  static void clear_meshes() {
+    std::lock_guard lock(aurora::gfx::cockpit::meshMutex);
+    aurora::gfx::cockpit::meshes = {};
+  }
+};
+
+TEST_F(CockpitGeometry, NoHandsDrawNothing) {
+  AuroraCockpit cockpit{};
+  EXPECT_TRUE(aurora::gfx::cockpit::geometry(cockpit).empty());
+}
+
+TEST_F(CockpitGeometry, TrackedHandDrawsAGloveAtItsGrip) {
+  AuroraCockpit cockpit{};
+  cockpit.hands[1].tracked = true;
+  cockpit.hands[1].squeeze = 1.0f;
+  set_identity(cockpit.hands[1].seatFromGrip, {0.2f, -0.3f, -0.4f});
+  const auto vertices = aurora::gfx::cockpit::geometry(cockpit);
+  ASSERT_FALSE(vertices.empty());
+  ASSERT_TRUE(all_finite(vertices));
+  for (const auto& vertex : vertices) {
+    EXPECT_LT(std::abs(vertex.position[0] - 0.2f), 0.15f);
+    EXPECT_LT(std::abs(vertex.position[1] + 0.3f), 0.15f);
+    EXPECT_LT(std::abs(vertex.position[2] + 0.4f), 0.15f);
+  }
+}
+
+// The Vision Pro shows the wearer's own hands: a hidden hand
+// adds nothing to the overlay.
+TEST_F(CockpitGeometry, HiddenHandDrawsNothing) {
+  AuroraCockpit cockpit{};
+  cockpit.hands[1].tracked = true;
+  cockpit.hands[1].hidden = true;
+  cockpit.hands[1].squeeze = 1.0f;
+  set_identity(cockpit.hands[1].seatFromGrip, {0.2f, -0.3f, -0.4f});
+  EXPECT_TRUE(aurora::gfx::cockpit::geometry(cockpit).empty());
+}
+
+// The grip space OpenXR defines: -Z up the curled fingers' tube towards the
+// thumb, +X out of the palm. So the fingers run along Y (+Y on the right hand,
+// -Y on the left) and close towards +X, never out of the back of the hand.
+TEST_F(CockpitGeometry, GloveFingersRunAlongTheHandAndCloseIntoThePalm) {
+  // Both grips carry the same orientation when the hands hold a wheel symmetrically, so the fingers
+  // run along -Y on both and it is the palm side that mirrors: +X on the left hand, -X on the right.
+  // Building the right hand's fingers on +Y instead pointed them at the player (PC, 2026-09-23).
+  for (int side = 0; side < 2; ++side) {
+    const float palmSide = side == 0 ? 1.0f : -1.0f;
+    const auto build = [&](float squeeze) {
+      AuroraCockpit cockpit{};
+      cockpit.hands[side].tracked = true;
+      cockpit.hands[side].squeeze = squeeze;
+      set_identity(cockpit.hands[side].seatFromGrip, {0.0f, 0.0f, 0.0f});
+      return aurora::gfx::cockpit::geometry(cockpit);
+    };
+    struct Extent {
+      float reach = 0.0f;   // furthest along the fingers
+      float palm = 0.0f;    // furthest towards the palm's normal
+      float back = 0.0f;    // furthest out of the back of the hand
+      float across = 0.0f;  // furthest across the knuckles
+    };
+    const auto measure = [&](const std::vector<Vertex>& vertices) {
+      Extent e{};
+      for (const auto& vertex : vertices) {
+        e.reach = std::max(e.reach, -vertex.position[1]);
+        e.palm = std::max(e.palm, vertex.position[0] * palmSide);
+        e.back = std::min(e.back, vertex.position[0] * palmSide);
+        e.across = std::max(e.across, std::abs(vertex.position[2]));
+      }
+      return e;
+    };
+    const auto open = measure(build(0.0f));
+    const auto closed = measure(build(1.0f));
+    EXPECT_GT(open.reach, 0.09f) << "open fingers reach along the hand, side " << side;
+    EXPECT_LT(open.palm, 0.05f) << "an open hand is flat, side " << side;
+    EXPECT_LT(closed.reach, open.reach - 0.02f) << "closing shortens the reach, side " << side;
+    EXPECT_GT(closed.palm, open.palm + 0.02f) << "closing moves the fingers into the palm, side " << side;
+    EXPECT_GT(closed.back, -0.03f) << "fingers never bend out of the back of the hand, side " << side;
+    EXPECT_LT(closed.across, 0.07f) << "fingers stay across the knuckles, side " << side;
+  }
+}
+
+TEST_F(CockpitGeometry, RuntimeFingersCurlTowardPalmForSqueeze) {
+  using namespace aurora::gfx::cockpit;
+  // OpenXR joint space: -Z runs toward the fingertip, +Y out of the back
+  // of the hand, for BOTH hands. Mirror positions, not the curl direction.
+  for (int side = 0; side < 2; ++side) {
+    SCOPED_TRACE(side);
+    HandMesh mesh;
+    mesh.parents.fill(1);
+    mesh.parents[1] = -1;
+    const float rootPose[7]{0, 0, 0.70710678f, 0.70710678f, 0.12f, -0.08f, 0.03f};
+    const M root = from_pose(rootPose);
+    mesh.bind.fill(root);
+    const int bases[]{2, 6, 11, 16, 21};
+    for (int finger = 0; finger < 5; ++finger) {
+      const int base = bases[finger];
+      const int count = finger == 0 ? 4 : 5;
+      for (int bone = 0; bone < count; ++bone) {
+        M bind = identity();
+        bind[3] = (side == 0 ? -1.0f : 1.0f) * (finger - 2) * 0.018f;
+        bind[11] = -0.025f * (bone + 1);
+        mesh.bind[base + bone] = compose(root, bind);
+        mesh.parents[base + bone] = bone == 0 ? 1 : base + bone - 1;
+      }
+    }
+    for (int j = 0; j < 26; ++j) mesh.inverseBind[j] = inverse(mesh.bind[j]);
+    // A tiny triangle rigidly weighted to each joint, including each fingertip.
+    for (int j = 0; j < 26; ++j) {
+      for (V offset : {V{0, 0, 0}, V{0.001f, 0, 0}, V{0, 0, 0.001f}}) {
+        AuroraVRHandVertex vertex{};
+        const V p = point(mesh.bind[j].data(), offset);
+        std::memcpy(vertex.position, p.data(), sizeof(vertex.position));
+        vertex.joints[0] = j;
+        vertex.weights[0] = 1;
+        mesh.indices.push_back(static_cast<uint16_t>(mesh.vertices.size()));
+        mesh.vertices.push_back(vertex);
+      }
+    }
+    AuroraCockpitHand hand{};
+    set_identity(hand.seatFromGrip, {0, 0, 0});
+    const auto build = [&](float squeeze) {
+      hand.squeeze = squeeze;
+      std::vector<Vertex> vertices;
+      runtime_hand(vertices, hand, mesh);
+      return vertices;
+    };
+    const auto open = build(0);
+    for (int j = 0; j < 26; ++j) {
+      const V bind = point(mesh.inverseBind[1].data(), point(mesh.bind[j].data(), {0, 0, 0}));
+      for (int axis = 0; axis < 3; ++axis)
+        EXPECT_NEAR(open[j * 3].position[axis], bind[axis] + (axis == 2 ? 0.04f : 0), 1e-6f);
+    }
+    for (const auto& closed : {build(0.5f), build(1)}) {
+      ASSERT_TRUE(all_finite(closed));
+      for (int tip : {5, 10, 15, 20, 25}) {
+        EXPECT_LT(closed[tip * 3].position[1], open[tip * 3].position[1] - 0.005f)
+            << "fingertip must move toward palm (-Y), joint " << tip;
+        EXPECT_GT(closed[tip * 3].position[2], open[tip * 3].position[2])
+            << "curl must shorten finger reach, joint " << tip;
+      }
+      for (int rigid : {0, 1, 6, 11, 16, 21})
+        for (int axis = 0; axis < 3; ++axis)
+          EXPECT_NEAR(closed[rigid * 3].position[axis], open[rigid * 3].position[axis], 1e-6f);
+    }
+  }
+}
+
+TEST_F(CockpitGeometry, RuntimeHandMeshIsSkinnedWithoutNans) {
+  using namespace aurora::gfx::cockpit;
+  auto mesh = std::make_shared<HandMesh>();
+  // A 26-joint chain, each joint 1 cm past its parent; one triangle on the tip.
+  for (int j = 0; j < 26; ++j) {
+    mesh->bind[j] = identity();
+    mesh->bind[j][11] = -0.01f * float(j);
+    mesh->inverseBind[j] = inverse(mesh->bind[j]);
+    mesh->parents[j] = j - 1;
+  }
+  for (int i = 0; i < 3; ++i) {
+    AuroraVRHandVertex vertex{};
+    vertex.position[0] = 0.01f * float(i);
+    vertex.position[2] = -0.25f;
+    vertex.joints[0] = 25;
+    vertex.joints[1] = vertex.joints[2] = vertex.joints[3] = -1;
+    vertex.weights[0] = 1.0f;
+    mesh->vertices.push_back(vertex);
+    mesh->indices.push_back(uint16_t(i));
+  }
+  {
+    std::lock_guard lock(meshMutex);
+    meshes[0] = mesh;
+  }
+  AuroraCockpit cockpit{};
+  cockpit.hands[0].tracked = true;
+  set_identity(cockpit.hands[0].seatFromGrip, {-0.2f, -0.3f, -0.4f});
+  const auto vertices = geometry(cockpit);
+  ASSERT_EQ(vertices.size(), 3u) << "the runtime mesh replaces the glove";
+  EXPECT_TRUE(all_finite(vertices));
+}
+
+// A 26-joint mesh with its bind poses turned and spread out, and a tiny
+// triangle rigidly on each joint, like the runtime's hand mesh.
+std::shared_ptr<aurora::gfx::cockpit::HandMesh> jointed_mesh() {
+  using namespace aurora::gfx::cockpit;
+  auto mesh = std::make_shared<HandMesh>();
+  for (int j = 0; j < 26; ++j) {
+    const float angle = 0.2f * float(j);
+    const float pose[7]{0, std::sin(angle * 0.5f), 0, std::cos(angle * 0.5f), 0.01f * float(j % 5),
+                        -0.02f * float(j / 5), -0.015f * float(j)};
+    mesh->bind[j] = from_pose(pose);
+    mesh->inverseBind[j] = inverse(mesh->bind[j]);
+    mesh->parents[j] = j - 1;
+    for (V offset : {V{0, 0, 0}, V{0.002f, 0, 0}, V{0, 0, 0.002f}}) {
+      AuroraVRHandVertex vertex{};
+      const V p = point(mesh->bind[j].data(), offset);
+      std::memcpy(vertex.position, p.data(), sizeof(vertex.position));
+      vertex.joints[0] = int16_t(j);
+      vertex.joints[1] = vertex.joints[2] = vertex.joints[3] = -1;
+      vertex.weights[0] = 1;
+      mesh->indices.push_back(uint16_t(mesh->vertices.size()));
+      mesh->vertices.push_back(vertex);
+    }
+  }
+  return mesh;
+}
+
+// Tracked joints: each at `seatFromBind` times its bind pose, so the whole
+// hand is that rigid motion of the mesh.
+void set_tracked_joints(AuroraCockpitHand& hand, const aurora::gfx::cockpit::HandMesh& mesh,
+                        const aurora::gfx::cockpit::M& seatFromBind) {
+  using namespace aurora::gfx::cockpit;
+  hand.tracked = true;
+  hand.jointsValid = true;
+  for (int j = 0; j < 26; ++j) {
+    const M joint = compose(seatFromBind, mesh.bind[j]);
+    std::memcpy(hand.seatFromJoint[j], joint.data(), sizeof(hand.seatFromJoint[j]));
+    hand.jointRadii[j] = 0.008f;
+  }
+}
+
+aurora::gfx::cockpit::M rigid_motion() {
+  using namespace aurora::gfx::cockpit;
+  const float pose[7]{0.2f, -0.3f, 0.1f, 0.9273618f, 0.15f, -0.25f, -0.35f};
+  return from_pose(pose);
+}
+
+TEST_F(CockpitGeometry, TrackedJointsSkinTheRuntimeMeshRigidly) {
+  using namespace aurora::gfx::cockpit;
+  const auto mesh = jointed_mesh();
+  {
+    std::lock_guard lock(meshMutex);
+    meshes[1] = mesh;
+  }
+  AuroraCockpit cockpit{};
+  const M motion = rigid_motion();
+  set_tracked_joints(cockpit.hands[1], *mesh, motion);
+  const auto vertices = geometry(cockpit);
+  ASSERT_EQ(vertices.size(), mesh->vertices.size());
+  for (size_t i = 0; i < vertices.size(); ++i) {
+    const auto& bindVertex = mesh->vertices[mesh->indices[i]].position;
+    const V expected = point(motion.data(), {bindVertex[0], bindVertex[1], bindVertex[2]});
+    for (int axis = 0; axis < 3; ++axis)
+      EXPECT_NEAR(vertices[i].position[axis], expected[axis], 1e-5f) << "vertex " << i << " axis " << axis;
+  }
+}
+
+TEST_F(CockpitGeometry, TrackedJointsIgnoreSqueezeAndGrip) {
+  using namespace aurora::gfx::cockpit;
+  const auto mesh = jointed_mesh();
+  {
+    std::lock_guard lock(meshMutex);
+    meshes[0] = mesh;
+  }
+  AuroraCockpit cockpit{};
+  set_tracked_joints(cockpit.hands[0], *mesh, rigid_motion());
+  set_identity(cockpit.hands[0].seatFromGrip, {0, 0, 0});
+  const auto reference = geometry(cockpit);
+  cockpit.hands[0].squeeze = 1.0f;
+  set_identity(cockpit.hands[0].seatFromGrip, {0.5f, 0.5f, 0.5f});
+  const auto moved = geometry(cockpit);
+  ASSERT_EQ(moved.size(), reference.size());
+  for (size_t i = 0; i < moved.size(); ++i)
+    for (int axis = 0; axis < 3; ++axis)
+      EXPECT_EQ(moved[i].position[axis], reference[i].position[axis]);
+}
+
+float distance_to_segment(V p, V a, V b) {
+  using namespace aurora::gfx::cockpit;
+  const V ab = sub(b, a);
+  const float length = dot(ab, ab);
+  const float t = length > 0 ? std::clamp(dot(sub(p, a), ab) / length, 0.0f, 1.0f) : 0.0f;
+  const V d = sub(p, add(a, mul(ab, t)));
+  return std::sqrt(dot(d, d));
+}
+
+TEST_F(CockpitGeometry, TrackedJointsWithoutAMeshDrawASkeletonOnTheBones) {
+  using namespace aurora::gfx::cockpit;
+  const auto mesh = jointed_mesh(); // only for joint poses; no runtime mesh is set
+  AuroraCockpit cockpit{};
+  set_tracked_joints(cockpit.hands[0], *mesh, rigid_motion());
+  const auto& hand = cockpit.hands[0];
+  const auto at = [&](int j) { return V{hand.seatFromJoint[j][3], hand.seatFromJoint[j][7], hand.seatFromJoint[j][11]}; };
+  const auto vertices = geometry(cockpit);
+  ASSERT_FALSE(vertices.empty());
+  ASSERT_TRUE(all_finite(vertices));
+  constexpr int metacarpal[5]{2, 6, 11, 16, 21}, tip[5]{5, 10, 15, 20, 25};
+  for (const auto& vertex : vertices) {
+    float nearest = 1e9f;
+    for (int finger = 0; finger < 5; ++finger) {
+      nearest = std::min(nearest, distance_to_segment(vertex.position, at(1), at(metacarpal[finger])));
+      for (int j = metacarpal[finger]; j < tip[finger]; ++j)
+        nearest = std::min(nearest, distance_to_segment(vertex.position, at(j), at(j + 1)));
+    }
+    const V fromPalm = sub(vertex.position, at(0));
+    nearest = std::min(nearest, std::sqrt(dot(fromPalm, fromPalm)));
+    EXPECT_LT(nearest, 0.031f) << "every skeleton vertex lies on a bone, a joint or the palm";
+  }
+}
+
+TEST_F(CockpitGeometry, NonFiniteJointsFallBackToTheGrip) {
+  using namespace aurora::gfx::cockpit;
+  const auto mesh = jointed_mesh();
+  AuroraCockpit cockpit{};
+  set_tracked_joints(cockpit.hands[1], *mesh, rigid_motion());
+  set_identity(cockpit.hands[1].seatFromGrip, {0.2f, -0.3f, -0.4f});
+  cockpit.hands[1].seatFromJoint[7][5] = std::numeric_limits<float>::quiet_NaN();
+  const auto broken = geometry(cockpit);
+  cockpit.hands[1].jointsValid = false;
+  const auto grip = geometry(cockpit);
+  ASSERT_TRUE(all_finite(broken));
+  ASSERT_EQ(broken.size(), grip.size()) << "a non-finite joint draws the glove at the grip";
+  for (size_t i = 0; i < broken.size(); ++i)
+    for (int axis = 0; axis < 3; ++axis)
+      EXPECT_EQ(broken[i].position[axis], grip[i].position[axis]);
+}
+} // namespace

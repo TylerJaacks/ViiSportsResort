@@ -1,0 +1,121 @@
+// gx_lighting.cpp - Lighting and Channel Control
+#include "gx_internal.h"
+#include "runtime_log.h"
+
+#include <cstdio>
+
+namespace {
+
+// GXLightObj is an opaque 64-byte guest object. The Revolution SDK leaves
+// three words at the front unused, then stores the exact 13 XF light words
+// loaded by GXLoadLightObjImm. Aurora's host-side GXLightObj implementation is
+// compact (it starts at color), so a guest pointer must never be passed to the
+// host implementation directly.
+constexpr uint32_t kLightObjSize = 0x40;
+constexpr uint32_t kColorOffset = 0x0c;
+constexpr uint32_t kAttnAOffset = 0x10;
+constexpr uint32_t kAttnKOffset = 0x1c;
+constexpr uint32_t kPositionOffset = 0x28;
+constexpr uint32_t kDirectionOffset = 0x34;
+
+bool ValidateGuestLightObj(uint32_t addr, const char* operation) {
+    if (addr != 0 && Memory::Contains(addr, kLightObjSize)) {
+        return true;
+    }
+    RT_LOGF(RT_TAG_GX, "%s: invalid GXLightObj @0x%08X\n", operation, addr);
+    std::fflush(stderr);
+    return false;
+}
+
+// The SDK copies the light object into the FIFO at call time, so the guest
+// object is snapshotted on the game thread and decoded on the GX thread.
+struct GuestLightSnapshot {
+    uint32_t words[kLightObjSize / 4];
+};
+
+GuestLightSnapshot SnapshotGuestLight(uint32_t addr) {
+    GuestLightSnapshot snapshot{};
+    for (uint32_t i = 0; i < kLightObjSize / 4; ++i) {
+        snapshot.words[i] = Memory::Read32(addr + i * 4);
+    }
+    return snapshot;
+}
+
+float ReadGuestLightFloat(const GuestLightSnapshot& light, uint32_t offset) {
+    float value;
+    const uint32_t bits = light.words[offset / 4];
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+void InitializeHostLightFromGuest(GXLightObj& host, const GuestLightSnapshot& guestAddr) {
+    GXInitLightColor(&host, DecodeGxColor(guestAddr.words[kColorOffset / 4]));
+    GXInitLightAttn(
+        &host,
+        ReadGuestLightFloat(guestAddr, kAttnAOffset + 0),
+        ReadGuestLightFloat(guestAddr, kAttnAOffset + 4),
+        ReadGuestLightFloat(guestAddr, kAttnAOffset + 8),
+        ReadGuestLightFloat(guestAddr, kAttnKOffset + 0),
+        ReadGuestLightFloat(guestAddr, kAttnKOffset + 4),
+        ReadGuestLightFloat(guestAddr, kAttnKOffset + 8));
+    GXInitLightPos(
+        &host,
+        ReadGuestLightFloat(guestAddr, kPositionOffset + 0),
+        ReadGuestLightFloat(guestAddr, kPositionOffset + 4),
+        ReadGuestLightFloat(guestAddr, kPositionOffset + 8));
+
+    // GXInitLightDir negates its arguments before storing them. The guest
+    // object already contains those stored XF direction components.
+    GXInitLightDir(
+        &host,
+        -ReadGuestLightFloat(guestAddr, kDirectionOffset + 0),
+        -ReadGuestLightFloat(guestAddr, kDirectionOffset + 4),
+        -ReadGuestLightFloat(guestAddr, kDirectionOffset + 8));
+}
+
+} // namespace
+
+// ============================================================================
+// Light Object Load
+// ============================================================================
+
+static void GX__LoadLightObjImm_gx(GuestLightSnapshot light, uint32_t lid) {
+    GXLightObj host{};
+    InitializeHostLightFromGuest(host, light);
+    GXLoadLightObjImm(&host, static_cast<GXLightID>(lid));
+}
+extern "C" void GX__LoadLightObjImm_80036AE0(uint32_t la, uint32_t lid) {
+    if (!ValidateGuestLightObj(la, "GXLoadLightObjImm")) return;
+    GxThread::Post(&GX__LoadLightObjImm_gx, SnapshotGuestLight(la), lid);
+}
+PPC_NATIVE_OVERRIDE_VOID(80036AE0, GX__LoadLightObjImm_80036AE0, (uint32_t la, uint32_t lid), (la, lid));
+
+// ============================================================================
+// Channel Control
+// ============================================================================
+
+static void GX__SetChanAmbColor_gx(uint32_t c, uint32_t colorWord) {
+    EnsureAuroraFrameActive();
+    GXSetChanAmbColor((GXChannelID)c, DecodeGxColor(colorWord));
+}
+extern "C" void GX__SetChanAmbColor_80036ba0(uint32_t c, uint32_t cp) {
+    GxThread::Post(&GX__SetChanAmbColor_gx, c, Memory::Read32(cp));
+}
+PPC_NATIVE_OVERRIDE_VOID(80036ba0, GX__SetChanAmbColor_80036ba0, (uint32_t c, uint32_t cp), (c, cp));
+
+static void GX__SetChanMatColor_gx(uint32_t c, uint32_t colorWord) {
+    EnsureAuroraFrameActive();
+    GXSetChanMatColor((GXChannelID)c, DecodeGxColor(colorWord));
+}
+extern "C" void GX__SetChanMatColor_80036C80(uint32_t c, uint32_t cp) {
+    GxThread::Post(&GX__SetChanMatColor_gx, c, Memory::Read32(cp));
+}
+PPC_NATIVE_OVERRIDE_VOID(80036C80, GX__SetChanMatColor_80036C80, (uint32_t c, uint32_t cp), (c, cp));
+
+static void GX__SetNumChans_80036d60_gx(uint32_t n) { GXSetNumChans((u8)n); }
+GX_DEFERRED_OVERRIDE_VOID(80036d60, GX__SetNumChans_80036d60, (uint32_t n), (n));
+
+static void GX__SetChanCtrl_80036D90_gx(uint32_t ch, uint32_t en, uint32_t as, uint32_t ms, uint32_t lm, uint32_t df, uint32_t af) {
+    GXSetChanCtrl((GXChannelID)ch, en!=0, (GXColorSrc)as, (GXColorSrc)ms, lm, (GXDiffuseFn)df, (GXAttnFn)af);
+}
+GX_DEFERRED_OVERRIDE_VOID(80036D90, GX__SetChanCtrl_80036D90, (uint32_t ch, uint32_t en, uint32_t as, uint32_t ms, uint32_t lm, uint32_t df, uint32_t af), (ch, en, as, ms, lm, df, af));

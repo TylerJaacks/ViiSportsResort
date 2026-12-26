@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="900" height="220" role="img" aria-label="ViiSports Resort">
+<g transform="translate(10 10) scale(0.1953)"><defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdc45d"/><stop offset="0.55" stop-color="#5cc4ea"/><stop offset="1" stop-color="#0083af"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="1024" height="1024" rx="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="1024" height="1024" fill="url(#sky)"/>
+    <circle cx="737" cy="266" r="165" fill="#fdea96"/>
+    <g fill="none" stroke="#fff" stroke-width="24">
+      <path d="M-10 712 C60 730 100 742 170 732 C250 718 300 694 370 700 C450 712 560 746 650 734 C730 724 790 692 880 698 C940 702 990 718 1034 724"/>
+      <path d="M-10 830 C70 842 140 824 210 808 C300 790 360 804 440 826 C540 852 610 836 700 814 C790 792 850 800 920 818 C970 828 1000 834 1034 836"/>
+    </g>
+    <path d="M163 184 H369 L512 613 L655 184 H861 L604 881 H420 Z" fill="#fff"/>
+    <circle cx="512" cy="369" r="67" fill="#ff8020"/>
+  </g></g>
+  <text x="240" y="120" font-family="'Trebuchet MS', 'Segoe UI', Verdana, sans-serif" font-weight="700" font-size="104" fill="#0b3f57">ViiSports</text>
+  <text x="244" y="190" font-family="'Trebuchet MS', 'Segoe UI', Verdana, sans-serif" font-weight="700" font-size="62" letter-spacing="14" fill="#e2711d">RESORT</text>
+</svg>

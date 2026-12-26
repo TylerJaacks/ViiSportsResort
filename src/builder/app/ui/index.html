@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>ViiSports Builder</title>
+        <link rel="stylesheet" href="style.css" />
+        <script type="module" src="main.js"></script>
+    </head>
+    <body>
+        <svg hidden>
+            <symbol id="i-play" viewBox="0 0 24 24">
+                <path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke-linejoin="round" />
+            </symbol>
+            <symbol id="i-build" viewBox="0 0 24 24">
+                <path d="M14.5 6.5a4 4 0 0 0-5.3 5L4 16.7 7.3 20l5.2-5.2a4 4 0 0 0 5-5.3l-2.7 2.7-2.7-.3-.3-2.7z" />
+            </symbol>
+            <symbol id="i-mii" viewBox="0 0 24 24">
+                <circle cx="12" cy="8.5" r="4.5" />
+                <path d="M4.5 20c.800-4 3.8-5.5 7.5-5.5s6.7 1.5 7.5 5.5" />
+            </symbol>
+            <symbol id="i-save" viewBox="0 0 24 24">
+                <path d="M5 4h11l3 3v13H5zM8.5 4v5H15V4M8.5 20v-6h7v6" />
+            </symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4" /></symbol>
+            <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></symbol>
+            <symbol id="i-dot" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none" />
+            </symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" /></symbol>
+        </svg>
+
+        <nav aria-label="Pages">
+            <div class="brand">
+                <img src="mark.svg" alt="" /><span>ViiSports<small>Resort builder</small></span>
+            </div>
+            <button data-page="play">
+                <svg><use href="#i-play" /></svg>Play
+            </button>
+            <button data-page="build">
+                <svg><use href="#i-build" /></svg>Build<i id="nav-building" hidden></i>
+            </button>
+            <button data-page="miis">
+                <svg><use href="#i-mii" /></svg>Miis
+            </button>
+            <button data-page="saves">
+                <svg><use href="#i-save" /></svg>Saves
+            </button>
+            <p class="about"><span id="version"></span>Written entirely by AI.</p>
+        </nav>
+
+        <main>
+            <section id="page-locate" hidden>
+                <div class="center">
+                    <img src="mark.svg" alt="" width="88" />
+                    <h1>Where are the builder's files?</h1>
+                    <p>
+                        The builder needs the <code>kit</code> folder it was released with, or a clone of the ViiSports
+                        repository. Neither is next to it.
+                    </p>
+                    <button class="primary" id="locate">Choose the folder</button>
+                </div>
+            </section>
+
+            <section id="page-play" hidden>
+                <div class="hero">
+                    <svg class="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                        <circle class="sun" cx="900" cy="230" r="110" />
+                        <path
+                            class="island"
+                            d="M690 372c40-14 78-60 118-62 30-2 44 26 74 24 34-2 62-58 108-54 52 4 92 74 170 92z"
+                        />
+                        <path class="sea1" d="M0 372h1200v148H0z" />
+                        <path class="sea2" d="M0 410c120-22 230 18 380 4s250-26 420-6 270 8 400-8v120H0z" />
+                        <path class="sea3" d="M0 456c170-18 300 18 470 4s300-20 450 0 200 6 280-4v64H0z" />
+                    </svg>
+                    <div class="hero-text">
+                        <h1>ViiSports <em>Resort</em></h1>
+                        <p id="play-status" role="status"></p>
+                        <div class="row">
+                            <button class="play" id="play">
+                                <svg><use href="#i-play" /></svg><span>Play</span>
+                            </button>
+                            <button class="glass" id="play-fix" hidden></button>
+                        </div>
+                        <p class="needs-vr">Needs a VR headset. Start its PC software first.</p>
+                    </div>
+                </div>
+                <div class="columns">
+                    <div class="card">
+                        <h2>Game settings</h2>
+                        <label class="switch"
+                            ><span
+                                >Frame interpolation<small
+                                    >A new picture for every headset refresh. Turn it off if sports run slowly</small
+                                ></span
+                            ><input type="checkbox" data-option="interpolation"
+                        /></label>
+                        <label class="field"
+                            ><span
+                                >Headset refresh rate<small>Only rates your headset offers have an effect</small></span
+                            >
+                            <select data-option="refreshRate">
+                                <option value="0">Headset's choice</option>
+                                <option value="72">72 Hz</option>
+                                <option value="80">80 Hz</option>
+                                <option value="90">90 Hz</option>
+                                <option value="120">120 Hz</option>
+                                <option value="144">144 Hz</option>
+                            </select></label
+                        >
+                        <label class="field"
+                            ><span>Headset resolution<small>Lower is faster, higher is sharper</small></span
+                            ><span class="slider"
+                                ><output></output
+                                ><input type="range" min="25" max="200" step="5" data-option="renderScale" /></span
+                        ></label>
+                        <label class="field"
+                            ><span>Desktop window shows</span>
+                            <select data-option="mirrorView">
+                                <option value="left">Left eye</option>
+                                <option value="right">Right eye</option>
+                                <option value="both">Both eyes</option>
+                                <option value="normal">Flat game view (slower)</option>
+                                <option value="none">Nothing</option>
+                            </select></label
+                        >
+                        <label class="field"
+                            ><span>Volume</span
+                            ><span class="slider"
+                                ><output></output
+                                ><input type="range" min="0" max="100" step="5" data-option="volume" /></span
+                        ></label>
+                        <label class="switch"><span>Mute</span><input type="checkbox" data-option="muted" /></label>
+                        <label class="switch"
+                            ><span>Show frame rate<small>In the desktop window</small></span
+                            ><input type="checkbox" data-option="showFps"
+                        /></label>
+                        <label class="switch"
+                            ><span>American English text<small>When the American text files are installed</small></span
+                            ><input type="checkbox" data-option="usText"
+                        /></label>
+                        <p class="hint" id="options-hint" hidden></p>
+                    </div>
+                    <div class="card">
+                        <h2>Game folder</h2>
+                        <p class="path" id="game-folder"></p>
+                        <p class="hint">
+                            Everything is in here: the game, your disc's files and your saves. You can move it anywhere
+                            and start ViiSportsResort.exe directly. Do not share it: it contains Nintendo's game.
+                        </p>
+                        <p class="hint">
+                            If you moved it, choose its new place with Change folder. An empty folder starts a new game
+                            there: saves, Miis and fonts stay in the old one.
+                        </p>
+                        <div class="row">
+                            <button id="open-game">Open folder</button>
+                            <button id="change-game">Change folder</button>
+                            <button id="usual-game" hidden>Use the usual folder</button>
+                            <button id="open-game-log">Open newest log</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-build" hidden>
+                <header>
+                    <div>
+                        <h1>Build the game</h1>
+                        <p id="build-intro">From your own disc, on this computer.</p>
+                    </div>
+                    <div class="segmented" id="targets" role="group" aria-label="Build for" hidden>
+                        <button data-quest="0" aria-pressed="true">Desktop</button
+                        ><button data-quest="1" aria-pressed="false">Quest</button>
+                    </div>
+                </header>
+                <div class="build">
+                    <div class="side">
+                        <div class="card">
+                            <h2>What you need</h2>
+                            <ul id="requirements"></ul>
+                        </div>
+                        <details class="card" id="build-options">
+                            <summary>Options</summary>
+                            <label class="field"
+                                ><span>Compile jobs<small>Lower it if the computer runs out of memory</small></span
+                                ><input type="number" id="jobs" min="1" max="128"
+                            /></label>
+                            <label class="switch" id="smoke-row"
+                                ><span>Test the game afterwards<small>Starts it for ten seconds</small></span
+                                ><input type="checkbox" id="smoke" checked
+                            /></label>
+                            <div id="quest-options" hidden>
+                                <label class="switch"
+                                    ><span>Install on the headset</span><input type="checkbox" id="install" checked
+                                /></label>
+                                <label class="switch"
+                                    ><span>Copy the game data<small>If it is not there yet</small></span><input type="checkbox" id="push" checked
+                                /></label>
+                                <label class="switch"
+                                    ><span>Launch it</span><input type="checkbox" id="launch"
+                                /></label>
+                            </div>
+                            <p class="hint">Finished steps are skipped. Tick one in the list to run it again.</p>
+                        </details>
+                    </div>
+                    <div class="card work">
+                        <div class="run">
+                            <div>
+                                <h2 id="build-status" role="status">Ready to build</h2>
+                                <p class="hint" id="build-detail"></p>
+                            </div>
+                            <button class="primary" id="build-start">Build</button>
+                            <button id="build-cancel" hidden>Stop</button>
+                        </div>
+                        <progress id="build-progress" max="100" hidden></progress>
+                        <ol id="steps"></ol>
+                        <div class="log-head">
+                            <h3>Log</h3>
+                            <button class="quiet" id="open-build-log">Open file</button>
+                        </div>
+                        <pre id="log" tabindex="0" aria-label="Build log"></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-miis" hidden>
+                <header>
+                    <div>
+                        <h1>Miis</h1>
+                        <p id="mii-status" role="status"></p>
+                    </div>
+                    <div class="segmented" id="mii-source" role="group" aria-label="Miis on" hidden>
+                        <button data-quest="0" aria-pressed="true">This computer</button
+                        ><button data-quest="1" aria-pressed="false">Quest (USB)</button>
+                    </div>
+                    <div class="row">
+                        <button id="mii-import">Import</button>
+                        <button id="mii-reload">Reload</button>
+                        <button id="mii-backups">Open backups</button>
+                    </div>
+                </header>
+                <div class="banner" id="own-mii" hidden>
+                    <div>
+                        <strong id="own-mii-title"></strong>
+                        <p>It is who you play as, and your scores are kept with it. Player 1 to 4, Mii 5 and Mii 6 came with
+                            the game and do not count.</p>
+                    </div>
+                    <button class="primary" id="own-mii-play" hidden>Go to Play</button>
+                </div>
+                <div class="banner" id="editor-setup" hidden>
+                    <div>
+                        <strong>Set up the Mii editor to choose faces and edit Miis</strong>
+                        <p>
+                            It is mii-creator, a separate project that is downloaded once. Everything else on this page
+                            works without it.
+                        </p>
+                        <p class="hint" id="editor-line"></p>
+                    </div>
+                    <ol>
+                        <li id="need-resource">
+                            <span>Your own FFLResHigh.dat</span><button id="editor-resource">Choose file</button>
+                        </li>
+                        <li id="need-editor">
+                            <div><span>The editor</span><small>Downloaded once, from GitHub and npm</small></div>
+                            <button id="editor-build">Set up</button>
+                        </li>
+                    </ol>
+                </div>
+                <ul id="miis"></ul>
+                <div id="editor" hidden></div>
+            </section>
+
+            <section id="page-saves" hidden>
+                <header>
+                    <div>
+                        <h1>Saves</h1>
+                        <p>Your progress and your Miis, which always go together.</p>
+                    </div>
+                    <div class="row">
+                        <button id="saves-reload">Reload</button>
+                        <button id="saves-folder">Open backups</button>
+                    </div>
+                </header>
+                <div class="columns sides">
+                    <div class="card">
+                        <h2>This computer</h2>
+                        <p id="save-pc" role="status"></p>
+                        <div class="row">
+                            <button class="primary" id="back-up-pc">Back up</button>
+                            <button id="to-quest">Copy to Quest</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Quest</h2>
+                        <p id="save-quest" role="status"></p>
+                        <div class="row">
+                            <button class="primary" id="back-up-quest">Back up</button>
+                            <button id="to-pc">Copy to this computer</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Backups</h2>
+                    <p class="hint" id="no-backups">
+                        None yet. One is also made by itself before a copy or a restore replaces a save.
+                    </p>
+                    <ul id="save-list"></ul>
+                </div>
+            </section>
+        </main>
+
+        <dialog id="dialog">
+            <form method="dialog">
+                <h2></h2>
+                <div class="body"></div>
+                <div class="row">
+                    <button value="no" id="dialog-no"></button
+                    ><button value="yes" class="primary" id="dialog-yes"></button>
+                </div>
+            </form>
+        </dialog>
+        <div id="toasts" role="alert"></div>
+    </body>
+</html>

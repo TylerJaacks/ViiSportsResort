@@ -1,0 +1,77 @@
+# ViiSports Resort — files that must never be published.
+
+# Game data: the disc images and anything extracted or translated from them (main.dol code, assets).
+/disc/
+*.rvz
+*.iso
+*.wbfs
+*.wad
+*.dol
+*.elf
+*.arc
+*.carc
+*.brres
+*.szs
+
+# Build output, generated translation shards, staged executables and runtime user data (saves, logs,
+# NAND, caches, Config.toml).
+/build/
+UserData/
+portable.txt
+*.exe
+*.dll
+*.pdb
+*.so
+*.a
+*.lib
+*.obj
+*.o
+
+# Reference projects (other people's repos, read-only inputs; the build does not use them).
+/refs/
+
+# Local toolchains and prebuilt binaries (fetched or built by tools/*.ps1).
+/tools/portable-tools/
+/tools/bin/
+/tools/dawn-quest/
+/tools/dawn-vulkan/
+/tools/quest-kit/
+/tools/quest-kit.partial/
+
+# Android / Gradle
+/src/android/.gradle/
+/src/android/local.properties
+/src/android/app/.cxx/
+/src/android/app/build/
+/src/android/app/libs/
+*.apk
+*.aab
+
+# .NET translator
+/src/translator/**/bin/
+/src/translator/**/obj/
+/src/builder/target/
+/src/builder/app/gen/
+
+# Editors, OS and tool caches
+.vs/
+.vscode/
+.idea/
+.cache/
+.claude/
+.github/modernize/
+__pycache__/
+*.pyc
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Wii system (IPL) fonts are Nintendo's: supply your own (quest_build.ps1 pushes them from here).
+/tools/fonts/
+
+# Documentation site (VitePress)
+/docs/node_modules/
+/docs/.vitepress/dist/
+/docs/.vitepress/cache/

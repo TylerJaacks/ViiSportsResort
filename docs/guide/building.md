@@ -1,0 +1,148 @@
+# How to build (Windows x64)
+
+::: danger Written entirely by AI
+The build scripts and these steps were written by AI. They come from a working development machine and have
+**not** been verified end to end on a clean one. Read scripts before you run them.
+:::
+
+## What you need
+
+**Your own game.** A dump of *Wii Sports Resort*, PAL `RZTP01`, Rev 0. Its `main.dol` must have SHA-256
+`855e4ffe4f8d69d172c44b05ec3a4ddb89645bebfadca41c98effab69111d448`. Other regions will not work.
+
+**Wii system fonts.** `font_western.bin` and `font_japanese.bin`, supplied by you.
+
+**Tools**, with the versions used in development:
+
+| Tool                                                                | Version             | Put it in                         |
+| ------------------------------------------------------------------- | ------------------- | --------------------------------- |
+| [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw) (ucrt, x86_64) | 20260616 (Clang 22) | `tools/portable-tools/llvm-mingw` |
+| CMake                                                               | 4.3.3               | `tools/portable-tools/CMake`      |
+| Ninja                                                               | 1.13.2              | `tools/portable-tools/Ninja`      |
+| [decomp-toolkit](https://github.com/encounter/decomp-toolkit)       | 1.8.4               | `tools/bin/dtk.exe`               |
+| .NET SDK                                                            | 8                   | installed                         |
+| Python                                                              | 3                   | installed                         |
+
+You also need a Vulkan GPU, a lot of RAM for the translated code (development used 64 GB; lower the job count
+below if you have less), and a headset with an OpenXR runtime such as SteamVR or Meta Quest Link.
+
+All commands run from the repository root in PowerShell. The [desktop builder](/guide/builder) runs the steps
+below for you and downloads the tools in the table, except .NET and Python. Its release needs no clone at all.
+
+## 1. Extract your disc
+
+Put the image at `disc\wii_sports_resort.rvz`.
+
+```powershell
+tools\bin\dtk.exe disc extract disc\wii_sports_resort.rvz build\extracted
+```
+
+## 2. Build Dawn (Vulkan only)
+
+Downloads a pinned Dawn source archive, patches it and builds it into `tools\dawn-vulkan`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build_dawn_vulkan.ps1
+```
+
+## 3. Build the translator and translate the game
+
+```powershell
+dotnet build src\translator\Translator.sln -c Release
+```
+
+```powershell
+src\translator\src\Translator.Cli\bin\Release\net8.0\Translator.Cli.exe translate-recursive 0x80006310 --project projects/wsr/recomp.yml --threads 8 --output-metadata build/generated/base_translation_output.json
+```
+
+```powershell
+src\translator\src\Translator.Cli\bin\Release\net8.0\Translator.Cli.exe generate-data-init --project projects/wsr/recomp.yml
+```
+
+```powershell
+src\translator\src\Translator.Cli\bin\Release\net8.0\Translator.Cli.exe emit-build-shards --project projects/wsr/recomp.yml --base-metadata build/generated/base_translation_output.json --base-functions-dir build/generated/functions --native-source-dir src/runtime/src --out build/generated/build_shards
+```
+
+## 4. Configure CMake (once)
+
+```powershell
+$env:PATH = "$PWD\tools\portable-tools\llvm-mingw\bin;$PWD\tools\portable-tools\Ninja;$env:PATH"
+tools\portable-tools\CMake\bin\cmake.exe -S src/runtime -B build/win-vulkan -G Ninja `
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ `
+  -DMKW_GENERATED_DIR="$PWD/build/generated" `
+  -DMKW_TRANSLATED_SHARD_MANIFEST="$PWD/build/generated/build_shards/shards.cmake" `
+  -DFETCHCONTENT_SOURCE_DIR_DAWN_PREBUILT="$PWD/tools/dawn-vulkan" `
+  -DMKW_BUILD_TESTS=OFF -DMKW_TRANSLATED_COMPILE_JOBS=8
+```
+
+## 5. Build and stage
+
+Regenerates the shards, compiles, and copies the game and its files to `build\out`. `-SmokeTest` launches it
+for ten seconds and prints the end of the log. The extracted disc goes to `build\out\disc` as hard links, which take
+no extra space (copies on a drive that cannot link).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build.ps1 -SmokeTest
+```
+
+The CMake target keeps its upstream name, `WiiCompiled`, and produces `ViiSportsResort.exe`.
+
+## 6. Run
+
+Copy the two font files into `build\out`, then start `build\out\ViiSportsResort.exe`. The first run writes
+`build\out\UserData\Config.toml`. It needs a VR headset: without one it shows a message and closes. (`-SmokeTest`
+passes `--smoke-test`, which lets that check run without one.)
+
+`build\out` is self-contained and can be moved anywhere. The game uses the `disc` folder next to it unless
+`[paths] dvd_root` names an existing folder; a relative path there starts from `UserData`.
+
+See [Playing](/guide/playing) for controls and more settings.
+
+## Optional: American English text
+
+PAL English and metric units can be swapped for the American wording and units, built from your own NTSC-U
+disc (`RZTE01`). The original files are not changed.
+
+```powershell
+python tools/make_us_text.py disc/wii_sports_resort_usa.rvz build/extracted
+```
+
+Run step 5 again afterwards to put the text in the game's folder.
+
+## Re-translating
+
+Only needed when `projects/wsr/recomp.yml` changes: repeat the `translate-recursive` command from step 3, then
+step 5.
+
+## Releasing the desktop builder
+
+Makes the archive for the system it runs on, on Windows `build\release\ViiSportsBuilder-<version>-win-x64.zip`. The
+version is the one in `src/builder/Cargo.toml`. It takes only files git would track, plus your `tools\dawn-vulkan` and the
+[Quest kit](/technical/quest#the-quest-kit-in-the-released-builder),
+and stops if it finds game data or a path of your PC in the result. It uploads nothing. It needs
+[Rust](https://rustup.rs) 1.91 or newer, the .NET SDK, Python and git.
+
+```powershell
+python tools/quest_kit.py
+```
+
+```powershell
+python tools/package_builder.py
+```
+
+On Linux and macOS (**never tried**) there is no Windows build of Dawn, so take it from the Windows release:
+`python3 tools/package_builder.py --dawn-from ViiSportsBuilder-<version>-win-x64.zip`. Linux also needs the
+[packages Tauri lists](https://v2.tauri.app/start/prerequisites/#linux).
+
+### With GitHub Actions
+
+Neither workflow needs a disc, fonts or any secret.
+
+- **Builder tests** (`.github/workflows/builder.yml`) tests the builder on every push to `main` and every pull request that
+  changes it.
+- **Builder release** (`.github/workflows/release.yml`) makes the Windows zip. Started by hand (**Run workflow**) it keeps the zip
+  with the run. For a tag it also puts it in a **draft** release, which you check and publish yourself. The tag must be `v` and the
+  version, such as `v0.1.0`.
+
+Run **Builder release** by hand on `main` before the first tag, and again after a change to how Dawn is built. Dawn takes
+most of the time; it is then kept in the cache, which a tag can only read from the default branch.

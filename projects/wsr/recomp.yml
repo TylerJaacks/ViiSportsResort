@@ -1,0 +1,56 @@
+schema_version: 1
+workspace_root: ../..
+
+project:
+  id: wsr-rztp01
+  display_name: Wii Sports Resort
+  game_id: RZTP01
+  region: P
+  base_manifest_format: wsr-recomp-base-manifest
+  base_manifest_stem: wsr_base
+
+memory:
+  base: 0x80000000
+  size: 0x01800000
+  sda_base: 0x806F87C0
+  sda2_base: 0x806FE720
+
+inputs:
+  dol:
+    path: build/extracted/sys/main.dol
+    sha256: 855e4ffe4f8d69d172c44b05ec3a4ddb89645bebfadca41c98effab69111d448
+
+translation:
+  entry_points:
+    - 0x80006310
+  function_map:
+    path: projects/wsr/MAP.txt
+  allow_unsupported_instructions: true
+  entry_observer:
+    header: vr/mkw_vr_instrumentation.h
+    symbol: MkwVRObserveTranslatedFunctionEntry
+    entry_points:
+      - 0x801C373C # EGG::SceneManager::createScene
+      - 0x8018F6C0 # nw4r::g3d::ScnMdlSimple::ScnMdlSmpl_CalcPosture
+      - 0x805F4290 # Sp2::Swf::Fighter::calc
+      - 0x80605000 # Sp2::Swf::FighterStagePos::getWorldPos
+      - 0x80643F08 # RPGrpModelG3d::SetMtx
+      - 0x80602768 # Sp2::Swf::FighterSwordCol::update
+      - 0x805F2FC8 # Sp2::Swf::Fighter::onHit
+      - 0x8061EA1C # Speed Slice cut-object piece group draw (r3 = group)
+      - 0x8061EABC # Speed Slice cut-object piece group draw, second variant (r3 = group)
+      - 0x8062A0A4 # Swordplay stand-Mii face atlas writer (ReplaceTexture box_avatar_dummy01), TEMP diagnostic
+      - 0x803F8558 # Golf address-state calc (state object *(*(0x806F5B00) + 4) + 104): waits for ball +96 != 0 && +188 == 0, then moves on
+      - 0x803F7E48 # Golf shot-state calc (vtable 0x806D4F08): calls shot commit 0x803FA4F0 + ball launch 0x80410CAC
+      - 0x803F7FB8 # Golf shot-state calc (vtable 0x806D4F18): calls shot commit 0x803FA4F0 + ball launch 0x80410CAC
+
+runtime:
+  native_registration_root: src/runtime/src
+  native_abi_directories: []
+
+output:
+  root: build/generated
+  functions: functions
+  runtime_config: RuntimeConfig.h
+  data_initializer: data_sections_init.cpp
+  base_manifest: base/wsr_base_manifest.json
