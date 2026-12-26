@@ -191,7 +191,6 @@ def readme(version, dev=None):
   - on Linux: WebKitGTK 4.1 (libwebkit2gtk-4.1) and OpenSSL 3
 
 THIS SYSTEM IS UNTESTED. Building and playing have only been tried on Windows."""
-    place = "somewhere with a short path that you can write to, such as C:\\ViiSports" if WINDOWS else "somewhere that you can write to"
     title = f"{version}, dev build of commit {dev}. Not a release: it may not work." if dev else version
     return f"""ViiSports Builder {title}
 
@@ -205,7 +204,7 @@ the game is included. You need:
   - your Wii's system fonts, font_western.bin and font_japanese.bin
 {needs}
 
-1. Unpack this folder {place}.
+1. Unpack this folder anywhere you can write to.
 2. Start {name}, choose your disc image, add the fonts and press Build. The first step downloads
    the compiler and other build tools (about 250 MB) and checks them.
 3. Press Play on the Play page.

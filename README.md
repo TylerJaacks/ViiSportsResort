@@ -20,7 +20,7 @@ The **desktop builder** is a Windows app that makes the game from your disc imag
 1. Get the builder. There is no [release](https://github.com/meponderR/ViiSportsResort/releases) yet; until then, sign in to GitHub
    and take an untested [dev build](https://github.com/meponderR/ViiSportsResort/actions/workflows/release.yml?query=branch%3Amain+is%3Asuccess):
    open the newest run and look under **Artifacts**.
-2. Unpack it to a short path such as `C:\ViiSports` and start `ViiSportsBuilder.exe`.
+2. Unpack it anywhere you can write to and start `ViiSportsBuilder.exe`.
 3. On **Build**, choose your disc image, add your Wii's two font files and press **Build**. To play without a PC, choose
    **Quest** at the top first.
 4. On **Miis**, make your own Mii.

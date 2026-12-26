@@ -30,7 +30,7 @@ You need, on Windows:
 
 Then:
 
-1. [Get the builder](#getting-it), unpack it to a short path you can write to, such as `C:\ViiSports`, and start
+1. [Get the builder](#getting-it), unpack it anywhere you can write to (not `Program Files`) and start
    `ViiSportsBuilder.exe`.
 2. On the **Build** page, choose your disc image, add the two fonts and press **Build**. For a Quest without a PC, choose
    [**Quest**](#for-quest) at the top first.
