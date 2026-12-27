@@ -5539,3 +5539,5 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
 - **Fix:** `MkwVRPolicySetStartupCover`: no immersive picture while the start-up screen is up, so the headset shows "Compiling shaders, please
   hold on: N remaining" on the virtual screen. The wait ended after 3 minutes whatever was left; now only when the count has not dropped for one.
 - The game still runs behind the screen, as before. It applies to the PC too, where a cold cache had the same fault.
+- **Headset check (user: "It works", run base_1798347949, Quest 3):** prewarm finished (6627 pipelines, 7.8 s, all from the cache), then the
+  controllers became active, then the first immersive picture. **Not checked:** a first start with an empty cache, which waits longer.
