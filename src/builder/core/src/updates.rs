@@ -3,7 +3,7 @@
 //! Only the files of the release are replaced. The game, saves, Miis and backups are next to them and stay; what a build
 //! added to the kit (the disc's files, translated code, tools) moves into the new kit. All moves are renames on one
 //! drive, written down first, so that an update that fails or is cut off is undone.
-use crate::process::{command, Cancel, Log};
+use crate::process::{Cancel, Log};
 use crate::{stage, tools, workspace, Workspace};
 use anyhow::{ensure, Context, Result};
 use std::fs;
@@ -105,12 +105,10 @@ pub fn install(ws: &Workspace, release: &Release, log: Log, cancel: &Cancel) -> 
         ensure!(new.join(EXE).is_file() && workspace::is_root(&new.join("kit")) && version.trim() == release.version,
             "The package is not version {} of the builder.", release.version);
         log("Installing...");
-        let new_translator = keep_times(ws, &new.join("kit"))?;
-        // A running adb keeps its folder from being moved. The next command for the headset starts it again.
-        let adb = ws.at(tools::ADB);
-        if adb.is_file() {
-            let _ = command(adb).arg("kill-server").current_dir(&home).status();
-        }
+        let translate = keep_times(ws, &new.join("kit"))?;
+        // The new builder looks there for what it has to download again.
+        tools::record_versions(ws)?;
+        tools::stop_adb(ws);
         cancel.check()?;
         let moves = moves(&home, &new)?;
         fs::write(folder.join(MOVES), serde_json::to_string(&moves)?)?;
@@ -119,8 +117,8 @@ pub fn install(ws: &Workspace, release: &Release, log: Log, cancel: &Cancel) -> 
             tools::rename(&home.join(from), &home.join(to))
                 .context("Close every program and window that uses the builder's folder, then try again")?;
         }
-        if new_translator {
-            // Made by the old translator, so this step has to run again.
+        if translate {
+            // Made by the old translator or project, so this step has to run again.
             let _ = fs::remove_file(ws.at("build/generated/build_shards/shards.cmake"));
         }
         fs::write(folder.join(DONE), "")?;
@@ -211,19 +209,45 @@ fn moves(home: &Path, new: &Path) -> Result<Vec<(String, String)>> {
 }
 
 /// Gives the files that did not change their old time, so that the next build only compiles what did. Returns whether
-/// the translator is another one, in which case the project file looks new and the game is translated again.
+/// the game has to be translated again. The project file then looks new, which is what that step goes by.
 fn keep_times(ws: &Workspace, new: &Path) -> Result<bool> {
     let same = |a: &Path, b: &Path| Ok::<_, anyhow::Error>(a.is_file() && a.metadata()?.len() == b.metadata()?.len() && fs::read(a)? == fs::read(b)?);
-    let translator = ws.translator();
-    let new_translator = !same(&translator, &new.join(translator.strip_prefix(&ws.root)?)).unwrap_or(false);
+    let translate = translation_sources(&ws.root)? != translation_sources(new)?;
     for file in stage::files_in(new)? {
         let name = file.strip_prefix(new)?;
         let old = ws.root.join(name);
-        if new_translator && name == Path::new("projects/wsr/recomp.yml") {
-            fs::File::options().write(true).open(&file)?.set_modified(std::time::SystemTime::now())?;
+        let time = if name == Path::new(PROJECT) {
+            // Its own changes count too, so it only keeps the old time if nothing at all changed.
+            if translate { std::time::SystemTime::now() } else { old.metadata()?.modified()? }
         } else if same(&old, &file)? {
-            fs::File::options().write(true).open(&file)?.set_modified(old.metadata()?.modified()?)?;
+            old.metadata()?.modified()?
+        } else {
+            continue;
+        };
+        fs::File::options().write(true).open(&file)?.set_modified(time)?;
+    }
+    Ok(translate)
+}
+
+const PROJECT: &str = "projects/wsr/recomp.yml";
+
+/// Everything that decides what the translator makes: its sources and the project. The program itself is another one
+/// in every release, because its version is in it.
+fn translation_sources(root: &Path) -> Result<Vec<(String, Vec<u8>)>> {
+    let mut sources = Vec::new();
+    for folder in ["projects", "src/translator"] {
+        for file in stage::files_in(&root.join(folder)).unwrap_or_default() {
+            let name = workspace::slashes(file.strip_prefix(root)?);
+            if name.contains("/bin/") || name.contains("/obj/") {
+                continue;
+            }
+            let mut data = fs::read(&file)?;
+            if name.ends_with(".csproj") {
+                data = String::from_utf8_lossy(&data).lines().filter(|l| !l.contains("<VersionPrefix>")).collect::<Vec<_>>().join("\n").into_bytes();
+            }
+            sources.push((name, data));
         }
     }
-    Ok(new_translator)
+    sources.sort();
+    Ok(sources)
 }

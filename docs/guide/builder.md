@@ -67,8 +67,11 @@ When it starts, the builder asks GitHub whether there is a newer release. If so,
 downloads the release, checks its SHA-256, replaces the builder and starts it again. It never does that without asking.
 
 - Your game, saves, Miis, backups and the disc's files stay. If something goes wrong, the old version is put back.
-- The game itself is not updated by this. The Play page says when it is from an older version: press **Build** on the Build page again,
-  which only compiles what changed. The Quest app is also made and installed again from there.
+- The game itself is not updated by this. After an update the builder opens the **Build** page, where a note says that your game (or Quest
+  app) is still from the older version, until you press **Build**. The Play page says so too.
+- Only the steps that are needed are ticked. Compiling always is, but it skips what did not change. A build tool is downloaded again only if
+  the new version needs another version of it, and the game is translated again only if the translator changed. Another compiler means that
+  everything is compiled again, which takes as long as the first time. The disc is not needed again.
 - Anything you changed yourself in the sources in `kit\` is replaced.
 - In a clone, and on Linux and macOS, the notice only opens the release's page.
 - A dev build only notices releases with a higher version number than its own. Pre-releases are left out.
@@ -218,7 +221,8 @@ The American text was made from an `.rvz` and an `.iso` of the American disc and
 `tools/make_us_text.py` makes. The page for it was tried in a browser with stand-in data.
 
 Updating was tried with the real app in a test folder and a stand-in for GitHub: it replaced itself, started again and kept the game's
-data. Failed and interrupted updates were tried in automatic tests.
+data. The Build page then showed the note and ticked only compiling and the one tool that was made to look outdated. Failed and
+interrupted updates, and replacing a tool, were tried in automatic tests.
 
 **Not** checked: updating to a real release from GitHub, because there is none yet; a `.wbfs` of the American disc; sending only the American text to a headset; replacing the save of the Quest app itself, and playing on with a copied save; Linux and macOS; the file pickers; the editor with a real
 `FFLResHigh.dat` (so the faces in the list and the 3D preview); the real tool downloads; a PC that never had any of

@@ -4,7 +4,7 @@ use crate::process::{command, find_on_path};
 use crate::Workspace;
 use anyhow::{Context, Result};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
 /// In the game folder: the version it was built from.
@@ -37,10 +37,15 @@ pub fn is_built(ws: &Workspace) -> bool {
     ws.game_exe().is_file()
 }
 
-/// The version the game was built from, if it is not this builder's.
+/// The version the game was built from, if it is not this builder's. Empty if it is from before versions were noted.
+/// Not for a clone, where tools/build.ps1 builds without noting it.
 pub fn other_version(ws: &Workspace) -> Option<String> {
-    let version = fs::read_to_string(ws.game_out().join(VERSION_FILE)).ok()?.trim().to_owned();
-    (is_built(ws) && version != env!("CARGO_PKG_VERSION")).then_some(version)
+    noted_version(ws, is_built(ws), &ws.game_out().join(VERSION_FILE))
+}
+
+pub(crate) fn noted_version(ws: &Workspace, built: bool, file: &Path) -> Option<String> {
+    let version = fs::read_to_string(file).unwrap_or_default().trim().to_owned();
+    (ws.is_kit && built && version != env!("CARGO_PKG_VERSION")).then_some(version)
 }
 
 /// What stops the game from starting, if anything.

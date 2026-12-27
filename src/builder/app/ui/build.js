@@ -42,6 +42,12 @@ async function refresh() {
   $("requirements").replaceChildren(...plan.requirements.map(requirement));
   $("steps").replaceChildren(...plan.steps.map(step));
   if (quest && ["install", "push", "launch"].some((id) => $(id).checked)) headset();
+  $("rebuild-note").hidden = plan.otherVersion === null;
+  if (plan.otherVersion !== null) {
+    const what = quest ? "Quest app" : "game";
+    $("rebuild-note").textContent = `Your ${what} is still from ${plan.otherVersion ? `version ${plan.otherVersion}` : "an older version"}. ` +
+      `Press Build to update it to ${plan.version}. Only the ticked steps are needed.`;
+  }
   const missing = plan.requirements.filter((r) => !r.ok && !r.optional);
   if (running) return;
   $("build-start").disabled = missing.length > 0;

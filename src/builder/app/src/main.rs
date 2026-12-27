@@ -60,6 +60,9 @@ impl App {
 
 // ---- general ---------------------------------------------------------------
 
+/// What an update starts the new version with.
+const UPDATED: &str = "--updated";
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Start {
@@ -73,6 +76,8 @@ struct Start {
     default_disc: String,
     default_us_disc: String,
     built: bool,
+    /// This is the first start after an update.
+    updated: bool,
 }
 
 #[tauri::command(async)]
@@ -91,6 +96,7 @@ fn start(app: State<App>) -> Start {
         default_disc: found(Workspace::default_disc),
         default_us_disc: found(Workspace::default_us_disc),
         built: ws.is_some_and(launcher::is_built),
+        updated: std::env::args().any(|a| a == UPDATED),
     }
 }
 
@@ -138,7 +144,7 @@ fn update(handle: AppHandle, app: State<App>) -> Result<()> {
     // Not in the kit's logs: an open file would keep the kit from being moved.
     run_job(handle.clone(), "update", std::env::temp_dir().join("viisports-builder-update.log"), move |log, _, cancel| {
         let program = updates::install(&ws, &release, log, cancel)?;
-        process::command(&program).current_dir(program.parent().unwrap()).spawn()
+        process::command(&program).arg(UPDATED).current_dir(program.parent().unwrap()).spawn()
             .map_err(|e| anyhow::anyhow!("The new version is installed but could not be started ({e}). Start the builder again."))?;
         handle.exit(0);
         Ok(())
@@ -279,7 +285,11 @@ fn set_game_folder(app: State<App>, folder: Option<PathBuf>) -> Result<()> {
 // ---- build -----------------------------------------------------------------
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct Plan {
+    version: &'static str,
+    /// See Pipeline::other_version.
+    other_version: Option<String>,
     requirements: Vec<Requirement>,
     steps: Vec<Step>,
 }
@@ -288,7 +298,7 @@ struct Plan {
 fn build_plan(app: State<App>, options: BuildOptions) -> Result<Plan> {
     let ws = app.ws()?;
     let pipeline = Pipeline { ws: &ws, options: &options };
-    Ok(Plan { requirements: pipeline.requirements(), steps: pipeline.steps() })
+    Ok(Plan { version: env!("CARGO_PKG_VERSION"), other_version: pipeline.other_version(), requirements: pipeline.requirements(), steps: pipeline.steps() })
 }
 
 #[tauri::command(async)]

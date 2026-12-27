@@ -135,6 +135,7 @@ progress:indeterminate::-webkit-progress-bar { background: none; }
 #steps label:hover { background: var(--fill); }
 #steps input { appearance: none; flex: none; display: grid; width: 22px; height: 22px; margin: 0; border: 2px solid var(--soft); border-radius: 7px; cursor: pointer; }
 #steps input:checked { border-color: var(--sea); background: var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.note { padding: 10px 14px; border-left: 4px solid var(--sun); border-radius: 8px; background: var(--fill); font-weight: 600; }
 #steps small { display: inline; margin-left: auto; }
 #steps .done:not(:has(:checked)) { color: var(--soft); }
 #steps li.running label { background: var(--fill); font-weight: 650; }

@@ -5461,11 +5461,19 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
 - **Swap:** everything at the top of the zip replaces the same name. What the old `kit` and `kit/tools` have and the new ones do not (`build`,
   `disc`, `bin`, `portable-tools`) moves over. All moves are renames listed first in `update/moves.json`; without `update/done` they are
   undone at once or at the next start. The replaced program is deleted by the new one.
-- **Compile times:** unchanged files keep their old time, so Ninja compiles only what changed. Another translator makes "Translate the game" and
-  "Prepare the code" run again.
+- **Compile times:** unchanged files keep their old time, so Ninja compiles only what changed.
+- **What runs again after an update** (each step's `done` in `pipeline.rs`):
+  - Tools: `tools/portable-tools/installed.json` has the SHA-256 of each tool's download. Another one than the builder wants counts as missing;
+    the old folder goes only once the new one is checked and unpacked. No record counts as fine; an update writes the missing records first. Another LLVM-MinGW
+    also deletes `build/win-vulkan` and `build/quest`. The NDK has its version in its folder name; an old one is not deleted.
+  - "Translate the game" and "Prepare the code": only if `projects/` or the sources in `src/translator` changed. The program itself is not
+    compared, because its version makes it differ in every release.
+  - "Set up the compiler": if CMake's arguments or Dawn changed (`build/win-vulkan/builder-setup.txt`).
+  - "Add the American text": if `us_text.rs` changed. The original `message.carc` is kept in `build/builder`, so the disc is not needed.
+- **Rebuild note** on the Build and Play pages: `other_version`, only in a released builder. The Quest app's version is in
+  `build/builder/quest-app-version.txt`. A build without a noted version counts as older.
 - **`game-version.txt`** in the game folder: the version it was built from, for the Play page.
-- **Open:** build tools that are already there are not downloaded again if a later release wants another version of them
-  (`missing_tools` only looks for the file).
 - **Checked:** `cargo test -p viisports-core`; the real app (debug build) in a scratch folder with a stand-in for GitHub
-  (`VIISPORTS_TEST_RELEASES`, debug builds only): replaced and running again after 3 s, kit data kept, `update` folder gone.
+  (`VIISPORTS_TEST_RELEASES`, debug builds only): replaced and running again after 3 s, kit data kept, `update` folder gone. The Build page
+  then showed the note and ticked only "Download the build tools" (one tool had another SHA-256 on record) and "Compile the game".
 - **Not checked:** a real release from GitHub (there is none yet), a full-size package, and compiling the game after an update.

@@ -1,7 +1,17 @@
 //! American English text for the PAL game, from the user's own NTSC-U disc. The same as tools/make_us_text.py, which
 //! gives the same file, but without Python: decomp-toolkit reads the one file that is needed from the disc.
 use anyhow::{ensure, Context, Result};
+use sha2::Digest;
 use std::collections::HashMap;
+
+/// Kept from the American disc, so that newer hints or rules can go in without it.
+pub const KEPT_FILE: &str = "build/builder/us-message.carc";
+pub const REVISION_FILE: &str = "build/builder/us-text.txt";
+
+/// Changes with this file, so with everything that decides what the new text is.
+pub fn revision() -> String {
+    format!("{:x}", sha2::Sha256::digest(include_bytes!("us_text.rs")))
+}
 
 pub const DISC_ID: &[u8] = b"RZTE01";
 /// In the American disc, and in the extracted PAL one.

@@ -1,7 +1,9 @@
+use crate::config::write_atomic;
 use crate::process::{command, Cancel, Log};
 use crate::Workspace;
 use anyhow::{bail, Context, Result};
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -111,16 +113,50 @@ pub fn for_quest() -> Vec<BuildTool> {
     tools
 }
 
-pub fn missing(ws: &Workspace, tools: Vec<BuildTool>) -> Vec<BuildTool> {
-    tools.into_iter().filter(|t| !ws.at(t.proof).is_file()).collect()
+/// The SHA-256 of the download that each tool came from, by its proof.
+const INSTALLED: &str = "tools/portable-tools/installed.json";
+const COMPILER: &str = "tools/portable-tools/llvm-mingw";
+
+type Installed = BTreeMap<String, String>;
+
+fn installed(ws: &Workspace) -> Installed {
+    fs::read(ws.at(INSTALLED)).ok().and_then(|text| serde_json::from_slice(&text).ok()).unwrap_or_default()
 }
 
-/// Downloads the tools that are missing, checks them and puts them in place.
+/// Those that are not there, or are there in another version than this builder wants. A tool without a record was put
+/// there by hand or by an older builder, and is good enough.
+pub fn missing(ws: &Workspace, tools: Vec<BuildTool>) -> Vec<BuildTool> {
+    let installed = installed(ws);
+    tools.into_iter().filter(|t| !ws.at(t.proof).is_file() || installed.get(t.proof).is_some_and(|sha256| *sha256 != t.sha256)).collect()
+}
+
+/// Notes the versions of tools that have no record, before a newer builder takes over that may want others.
+pub fn record_versions(ws: &Workspace) -> Result<()> {
+    let mut installed = installed(ws);
+    for tool in all().into_iter().chain(for_quest()).filter(|t| ws.at(t.proof).is_file()) {
+        installed.entry(tool.proof.into()).or_insert(tool.sha256);
+    }
+    save_installed(ws, &installed)
+}
+
+fn save_installed(ws: &Workspace, installed: &Installed) -> Result<()> {
+    write_atomic(&ws.at(INSTALLED), serde_json::to_string_pretty(installed)?.as_bytes())
+}
+
+/// A running adb keeps its folder from being moved. The next command for the headset starts it again.
+pub fn stop_adb(ws: &Workspace) {
+    let adb = ws.at(ADB);
+    if adb.is_file() {
+        let _ = command(adb).arg("kill-server").current_dir(std::env::temp_dir()).status();
+    }
+}
+
+/// Downloads the tools that are missing or have another version, checks them and puts them in place.
 pub fn install(ws: &Workspace, tools: Vec<BuildTool>, log: Log, cancel: &Cancel) -> Result<()> {
     for tool in missing(ws, tools) {
         let folder = tool.folder.map(|f| ws.at(f));
         if let Some(folder) = &folder {
-            if fs::read_dir(folder).is_ok_and(|mut d| d.next().is_some()) {
+            if !ws.at(tool.proof).is_file() && fs::read_dir(folder).is_ok_and(|mut d| d.next().is_some()) {
                 bail!("{} exists but does not contain {}. Move or delete that folder, then try again.", folder.display(), tool.name);
             }
         }
@@ -140,7 +176,31 @@ pub fn install(ws: &Workspace, tools: Vec<BuildTool>, log: Log, cancel: &Cancel)
             }
             Some(folder) => {
                 log(&format!("Unpacking {}...", tool.name));
-                unpack(&file, tool.inner, &folder, |_| true, cancel)?;
+                let old = folder.with_extension("old");
+                if old.exists() {
+                    fs::remove_dir_all(&old)?;
+                }
+                if proof.is_file() {
+                    if tool.proof == ADB {
+                        stop_adb(ws);
+                    }
+                    rename(&folder, &old)?;
+                }
+                let unpacked = unpack(&file, tool.inner, &folder, |_| true, cancel);
+                if old.exists() {
+                    if unpacked.is_err() {
+                        rename(&old, &folder)?;
+                    } else {
+                        fs::remove_dir_all(&old)?;
+                        if tool.folder == Some(COMPILER) {
+                            log("This is another compiler, so everything is compiled again.");
+                            for made in ["build/win-vulkan", "build/quest"].map(|f| ws.at(f)).iter().filter(|f| f.exists()) {
+                                fs::remove_dir_all(made)?;
+                            }
+                        }
+                    }
+                }
+                unpacked?;
                 fs::remove_file(&file)?;
             }
         }
@@ -149,6 +209,9 @@ pub fn install(ws: &Workspace, tools: Vec<BuildTool>, log: Log, cancel: &Cancel)
         }
         #[cfg(unix)]
         fs::set_permissions(&proof, std::os::unix::fs::PermissionsExt::from_mode(0o755))?;
+        let mut installed = installed(ws);
+        installed.insert(tool.proof.into(), tool.sha256);
+        save_installed(ws, &installed)?;
     }
     Ok(())
 }

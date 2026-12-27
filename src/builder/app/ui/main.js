@@ -24,7 +24,9 @@ async function begin() {
   if (!found) return show("locate");
   build.begin(info);
   miis.begin(info);
-  show(info.built ? "play" : "build");
+  // After an update the game has to be built again, and the Build page says so.
+  show(info.built && !info.updated ? "play" : "build");
+  if (info.updated) toast(`Updated to version ${info.version}.`);
 }
 
 document.querySelectorAll("nav [data-page]").forEach((b) => b.addEventListener("click", () => show(b.dataset.page)));

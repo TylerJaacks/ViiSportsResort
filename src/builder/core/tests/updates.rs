@@ -65,6 +65,7 @@ fn put(home: &Path, name: &str, text: &str) {
 fn installed(home: &Path) -> Workspace {
     for (name, text) in [("ViiSportsBuilder.exe", "old"), ("README.txt", "old"), ("kit/projects/wsr/recomp.yml", "a"), ("kit/builder-kit.txt", "0.1.0\n"),
         ("kit/src/same.cpp", "same"), ("kit/src/changed.cpp", "old"), ("kit/src/removed.cpp", "old"), ("kit/tools/build.ps1", "old"), (TRANSLATOR, "old"),
+        ("kit/src/translator/a.cs", "a"), ("kit/src/translator/a.csproj", "<a>\n<VersionPrefix>0.1.0</VersionPrefix>\n"),
         // Not in the release:
         ("kit/build/extracted/sys/main.dol", "game"), ("kit/build/generated/build_shards/shards.cmake", ""), ("kit/disc/mine.rvz", "disc"),
         ("kit/tools/bin/dtk.exe", "dtk"), ("kit/tools/portable-tools/x/y", "tool"),
@@ -79,9 +80,14 @@ fn installed(home: &Path) -> Workspace {
 }
 
 fn package(version: &str) -> Vec<u8> {
+    package_with(version, "a")
+}
+
+fn package_with(version: &str, translator_source: &str) -> Vec<u8> {
     let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     for (name, text) in [("ViiSportsBuilder.exe", "new"), ("README.txt", "new"), ("NEW.txt", "new"), ("kit/projects/wsr/recomp.yml", "a"),
-        ("kit/builder-kit.txt", version), ("kit/src/same.cpp", "same"), ("kit/src/changed.cpp", "new"), ("kit/tools/build.ps1", "new"), (TRANSLATOR, "new")] {
+        ("kit/builder-kit.txt", version), ("kit/src/same.cpp", "same"), ("kit/src/changed.cpp", "new"), ("kit/tools/build.ps1", "new"), (TRANSLATOR, "new"),
+        ("kit/src/translator/a.cs", translator_source), ("kit/src/translator/a.csproj", "<a>\r\n<VersionPrefix>0.2.0</VersionPrefix>\r\n")] {
         zip.start_file(format!("ViiSportsBuilder/{name}"), zip::write::SimpleFileOptions::default()).unwrap();
         zip.write_all(text.as_bytes()).unwrap();
     }
@@ -130,10 +136,12 @@ fn an_update_replaces_the_builder_and_keeps_everything_else() {
         ("kit/tools/portable-tools/x/y", "tool"), ("ViiSportsResort/UserData/save", "save"), ("mii-backups/a", "mii"), ("game-folder.txt", "")] {
         assert_eq!(text(name), kept, "{name}");
     }
-    // Only what changed is compiled again, and the new translator runs again.
-    assert_eq!(time("kit/src/same.cpp"), same);
-    assert!(time("kit/src/changed.cpp") > changed && time("kit/projects/wsr/recomp.yml") > project);
-    assert!(!at("kit/build/generated/build_shards/shards.cmake").exists());
+    // Only what changed is compiled again. The translator is the same but for its version, so its work stays.
+    assert_eq!((time("kit/src/same.cpp"), time("kit/projects/wsr/recomp.yml")), (same, project));
+    assert!(time("kit/src/changed.cpp") > changed);
+    assert!(at("kit/build/generated/build_shards/shards.cmake").exists());
+    // The next builder can see which version of a tool is there.
+    assert!(text("kit/tools/portable-tools/installed.json").contains("tools/bin/dtk"));
 
     // The new builder cleans up when it starts.
     assert!(at("update/old/ViiSportsBuilder.exe").is_file());
@@ -149,8 +157,9 @@ fn a_bad_or_interrupted_update_changes_nothing() {
     use std::os::windows::fs::OpenOptionsExt;
     let temp = tempfile::tempdir().unwrap();
     let ws = installed(temp.path());
+    let new = package_with("0.2.0\n", "changed");
+    viisports_core::tools::record_versions(&ws).unwrap(); // the only thing an update leaves
     let before = files(temp.path());
-    let new = package("0.2.0\n");
     assert!(format!("{:#}", update(&ws, new.clone(), &hash(b"other")).unwrap_err()).contains("damaged"));
     assert_eq!(files(temp.path()), before);
     let other = package("0.3.0\n");
@@ -164,7 +173,11 @@ fn a_bad_or_interrupted_update_changes_nothing() {
     assert_eq!(files(temp.path()), before);
 
     // The power went out after some of the moves.
+    let project = || temp.path().join("kit/projects/wsr/recomp.yml").metadata().unwrap().modified().unwrap();
+    let old = project();
     update(&ws, new.clone(), &hash(&new)).unwrap();
+    // This one has another translator, so the game is translated again.
+    assert!(project() > old && !temp.path().join("kit/build/generated/build_shards/shards.cmake").exists());
     put(temp.path(), "kit/build/generated/build_shards/shards.cmake", ""); // the only file an update deletes
     fs::remove_file(temp.path().join("update/done")).unwrap();
     fs::rename(temp.path().join("ViiSportsBuilder.exe"), temp.path().join("update/new/ViiSportsBuilder.exe")).unwrap();
@@ -205,7 +218,7 @@ fn a_game_from_another_version_is_noticed() {
     let ws = installed(temp.path());
     assert_eq!(launcher::other_version(&ws), None);
     put(temp.path(), "ViiSportsResort/ViiSportsResort.exe", "");
-    assert_eq!(launcher::other_version(&ws), None);
+    assert_eq!(launcher::other_version(&ws).as_deref(), Some("")); // from before versions were noted
     put(temp.path(), "ViiSportsResort/game-version.txt", "0.0.1\n");
     assert_eq!(launcher::other_version(&ws).as_deref(), Some("0.0.1"));
     put(temp.path(), "ViiSportsResort/game-version.txt", env!("CARGO_PKG_VERSION"));

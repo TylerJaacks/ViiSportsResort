@@ -2,7 +2,7 @@
 //! already compiled in it. Compiles the translated game, links it with the kit and puts it in the app.
 use crate::pipeline::FONT_NAMES;
 use crate::process::{Cancel, Log};
-use crate::{apk, ndk, Workspace};
+use crate::{apk, launcher, ndk, Workspace};
 use anyhow::{ensure, Context, Result};
 use std::fmt::Write;
 use std::fs;
@@ -12,6 +12,7 @@ const KIT: &str = "tools/quest-kit";
 const SCHEMA: u32 = 1;
 const OUT: &str = "build/quest";
 pub const NINJA_FILE: &str = "build/quest/build.ninja";
+const VERSION_FILE: &str = "build/builder/quest-app-version.txt";
 const LIBRARY: &str = "build/quest/libmain.so";
 
 /// What clang of the NDK gives the linker for this system besides our own options.
@@ -156,6 +157,11 @@ fn game_data(ws: &Workspace) -> Result<Vec<String>> {
     Ok(files)
 }
 
+/// The version the finished app was made with, if it is not this builder's.
+pub fn other_version(ws: &Workspace) -> Option<String> {
+    launcher::noted_version(ws, ws.quest_app().is_file(), &ws.at(VERSION_FILE))
+}
+
 /// Puts the game and the user's fonts in the app and signs it.
 pub fn package(ws: &Workspace, log: Log, cancel: &Cancel) -> Result<()> {
     cancel.check()?;
@@ -167,6 +173,7 @@ pub fn package(ws: &Workspace, log: Log, cancel: &Cancel) -> Result<()> {
     log(&format!("Signing with {}", key.display()));
     let out = ws.quest_app();
     apk::make(&ws.at(KIT).join("ViiSportsQuest.apk"), &added, &out, &apk::Key::load_or_make(&key)?)?;
+    fs::write(ws.at(VERSION_FILE), env!("CARGO_PKG_VERSION"))?;
     log(&format!("{} ({} MB). It contains the game: do not share it.", out.display(), out.metadata()?.len() / 1_000_000));
     Ok(())
 }

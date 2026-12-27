@@ -294,3 +294,78 @@ fn a_package_is_unpacked_without_its_top_folder_and_never_outside() {
     assert!(editor::unpack_package(&pack("package/../../out.js"), &into, &Cancel::default()).is_err());
     assert!(!temp.at("a/out.js").exists());
 }
+
+/// A zip with this text as thing-1.0/bin/thing.exe, and where to get it.
+fn tool_version(text: &str, proof: &'static str, folder: &'static str) -> (BuildTool, std::thread::JoinHandle<()>) {
+    let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let inside = proof.strip_prefix(folder).unwrap();
+    zip.start_file(format!("thing-1.0{inside}"), zip::write::SimpleFileOptions::default()).unwrap();
+    zip.write_all(text.as_bytes()).unwrap();
+    let body = zip.finish().unwrap().into_inner();
+    let server = TcpListener::bind("127.0.0.1:0").unwrap();
+    let tool = BuildTool { name: "Thing", url: format!("http://{}/{text}.zip", server.local_addr().unwrap()), size: body.len() as u64,
+        sha256: format!("{:x}", <sha2::Sha256 as sha2::Digest>::digest(&body)), proof, folder: Some(folder), inner: "thing-1.0" };
+    let thread = std::thread::spawn(move || {
+        let (mut client, _) = server.accept().unwrap();
+        let _ = client.read(&mut [0; 4096]).unwrap();
+        write!(client, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).unwrap();
+        client.write_all(&body).unwrap();
+    });
+    (tool, thread)
+}
+
+#[test]
+fn a_tool_is_downloaded_again_only_in_another_version() {
+    for (proof, folder, compiler) in [("tools/portable-tools/thing/bin/thing.exe", "tools/portable-tools/thing", false),
+        ("tools/portable-tools/llvm-mingw/bin/clang.exe", "tools/portable-tools/llvm-mingw", true)] {
+        let temp = Folder::new();
+        let ws = temp.kit();
+        let made = temp.put("App/kit/build/win-vulkan/a.obj", "");
+        let install = |tool: &BuildTool| tools::install(&ws, vec![tool.clone()], &|_| {}, &Cancel::default());
+        let (first, server) = tool_version("one", proof, folder);
+        install(&first).unwrap();
+        server.join().unwrap();
+        temp.put("App/kit/tools/portable-tools/other", "");
+        // Nothing listens there any more, so a second download would fail.
+        install(&first).unwrap();
+        assert!(tools::missing(&ws, vec![first.clone()]).is_empty() && made.is_file());
+
+        let (second, server) = tool_version("two", proof, folder);
+        // A download that fails leaves the old one.
+        let broken = BuildTool { url: "http://127.0.0.1:1/x.zip".into(), ..second.clone() };
+        assert!(install(&broken).is_err());
+        assert_eq!(fs::read_to_string(ws.at(proof)).unwrap(), "one");
+        assert_eq!(tools::missing(&ws, vec![second.clone()]).len(), 1);
+        install(&second).unwrap();
+        server.join().unwrap();
+        assert_eq!(fs::read_to_string(ws.at(proof)).unwrap(), "two");
+        assert!(tools::missing(&ws, vec![second]).is_empty() && !ws.at(folder).with_extension("old").exists());
+        assert_eq!(made.is_file(), !compiler, "another compiler compiles everything again");
+    }
+    // One without a record is kept.
+    let temp = Folder::new();
+    let ws = temp.kit();
+    temp.put("App/kit/tools/x.exe", "");
+    let (tool, _) = tool_version("x", "tools/x.exe", "tools");
+    assert!(tools::missing(&ws, vec![tool]).is_empty());
+}
+
+#[test]
+fn steps_run_again_only_if_what_they_depend_on_changed() {
+    let temp = Folder::new();
+    let ws = temp.kit();
+    let done = |id| steps(&ws).iter().find(|s| s.id == id).unwrap().done;
+    temp.put("App/kit/build/win-vulkan/build.ninja", "");
+    temp.put("App/kit/build/win-vulkan/CMakeCache.txt", &format!("CMAKE_HOME_DIRECTORY:INTERNAL={}\n", ws.cmake_path("src/runtime")));
+    assert!(done("configure"));
+    temp.put("App/kit/build/win-vulkan/builder-setup.txt", "other options");
+    assert!(!done("configure"));
+
+    temp.put("App/kit/build/extracted/text_us/EN/Message/message.carc", "x");
+    assert!(done("us-text"));
+    // With the American original kept, newer hints go in without the disc.
+    temp.put("App/kit/build/builder/us-message.carc", "x");
+    assert!(!done("us-text"));
+    temp.put("App/kit/build/builder/us-text.txt", &viisports_core::us_text::revision());
+    assert!(done("us-text"));
+}

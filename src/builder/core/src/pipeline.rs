@@ -79,6 +79,8 @@ fn modified(path: &Path) -> Option<SystemTime> {
     path.metadata().ok()?.modified().ok()
 }
 
+const CONFIGURED_WITH: &str = "build/win-vulkan/builder-setup.txt";
+
 macro_rules! args {
     ($($arg:expr),* $(,)?) => { [$(OsString::from($arg)),*] };
 }
@@ -109,7 +111,8 @@ impl Pipeline<'_> {
 
     fn missing_tools(&self) -> Vec<tools::BuildTool> {
         let mut missing = tools::missing(self.ws, self.tools());
-        if adb(self.ws).is_some() {
+        // One that is already on the computer is used before our own.
+        if adb(self.ws).is_some_and(|a| a != self.ws.at(tools::ADB)) {
             missing.retain(|t| t.proof != tools::ADB);
         }
         missing
@@ -127,8 +130,10 @@ impl Pipeline<'_> {
         add("tools", "Download the build tools", self.missing_tools().is_empty() && !self.needs_ndk());
         add("extract", "Extract the disc", has("build/extracted/sys/main.dol"));
         let us_text = self.has_us_text();
+        let current = |file: &str, wanted: String| fs::read_to_string(ws.at(file)).is_ok_and(|t| t == wanted);
         if us_text || !o.us_disc.is_empty() {
-            add("us-text", "Add the American text", us_text);
+            add("us-text", "Add the American text", us_text
+                && (!has(us_text::KEPT_FILE) || current(us_text::REVISION_FILE, us_text::revision())));
         }
         // A released builder comes with these two.
         if !ws.is_kit {
@@ -154,7 +159,7 @@ impl Pipeline<'_> {
         } else {
             add("shards", "Prepare the code", has("build/generated/build_shards/shards.cmake")
                 && has("build/generated/data_sections_init.cpp") && self.configured());
-            add("configure", "Set up the compiler", self.configured());
+            add("configure", "Set up the compiler", self.configured() && (!has(CONFIGURED_WITH) || current(CONFIGURED_WITH, self.configured_with())));
             add("build", "Compile the game", false);
         }
         steps
@@ -267,7 +272,8 @@ impl Pipeline<'_> {
     /// Goes next to the disc's own files, which stay as they are. From there it gets into the game folder or to the headset.
     fn add_us_text(&self, log: Log, cancel: &Cancel) -> Result<()> {
         let disc = Path::new(&self.options.us_disc);
-        ensure!(disc.is_file(), "Choose your American disc image first.");
+        let kept = self.ws.at(us_text::KEPT_FILE);
+        ensure!(disc.is_file() || kept.is_file(), "Choose your American disc image first.");
         let pal = fs::read(self.ws.extracted().join(us_text::PAL_FILE)).context("Extract your PAL disc first")?;
         let folder = self.ws.at("build/builder/us-text");
         if folder.exists() {
@@ -281,11 +287,18 @@ impl Pipeline<'_> {
                 self.exec(&self.ws.at(tools::DTK), &args!["vfs", "cp", "--no-decompress", from, folder.join(to)], log, cancel)?;
                 Ok::<_, anyhow::Error>(fs::read(folder.join(to))?)
             };
-            let head = take("sys/boot.bin", "boot.bin")?;
-            ensure!(head.starts_with(us_text::DISC_ID), "This disc is not the American Wii Sports Resort (RZTE01), but {}.",
-                String::from_utf8_lossy(&head[..head.len().min(6)]));
-            let (text, changed) = us_text::convert(&pal, &take(us_text::US_FILE, "message.carc")?)?;
+            let us = if disc.is_file() {
+                let head = take("sys/boot.bin", "boot.bin")?;
+                ensure!(head.starts_with(us_text::DISC_ID), "This disc is not the American Wii Sports Resort (RZTE01), but {}.",
+                    String::from_utf8_lossy(&head[..head.len().min(6)]));
+                take(us_text::US_FILE, "message.carc")?
+            } else {
+                fs::read(&kept)?
+            };
+            let (text, changed) = us_text::convert(&pal, &us)?;
             write_atomic(&self.ws.extracted().join(us_text::OUT_FILE), &text)?;
+            write_atomic(&kept, &us)?;
+            write_atomic(&self.ws.at(us_text::REVISION_FILE), us_text::revision().as_bytes())?;
             log(&format!("{changed} messages now have the American wording."));
             Ok(())
         })();
@@ -312,18 +325,32 @@ impl Pipeline<'_> {
         self.configured_here() && self.ws.at("build/win-vulkan/build.ninja").is_file()
     }
 
+    /// What another version of the builder may change about the setup of the compiler.
+    fn configured_with(&self) -> String {
+        let args: Vec<_> = self.configure_args().iter().map(|a| a.to_string_lossy().into_owned()).collect();
+        // Another Dawn also needs its DLL in the build folder.
+        args.join("\n") + "\n" + &tools::sha256_file(&self.ws.at("tools/dawn-vulkan/aurora-dawn.json")).unwrap_or_default()
+    }
+
     fn configure(&self, log: Log, cancel: &Cancel) -> Result<()> {
         let ws = self.ws;
         if ws.at("build/win-vulkan/CMakeCache.txt").is_file() && !self.configured_here() {
             log("This folder was moved since the last build: compiling again from the start.");
             fs::remove_dir_all(ws.at("build/win-vulkan"))?;
         }
+        let mut args = self.configure_args();
+        args.push(format!("-DMKW_TRANSLATED_COMPILE_JOBS={}", self.jobs()).into());
+        self.exec(&ws.at(tools::CMAKE), &args, log, cancel)?;
+        Ok(fs::write(ws.at(CONFIGURED_WITH), self.configured_with())?)
+    }
+
+    fn configure_args(&self) -> Vec<OsString> {
+        let ws = self.ws;
         let mut args = args!["-S", "src/runtime", "-B", "build/win-vulkan", "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
             "-DMKW_GENERATED_DIR=".to_owned() + &ws.cmake_path("build/generated"),
             "-DMKW_TRANSLATED_SHARD_MANIFEST=".to_owned() + &ws.cmake_path("build/generated/build_shards/shards.cmake"),
             "-DFETCHCONTENT_SOURCE_DIR_DAWN_PREBUILT=".to_owned() + &ws.cmake_path("tools/dawn-vulkan"),
-            "-DMKW_BUILD_TESTS=OFF",
-            format!("-DMKW_TRANSLATED_COMPILE_JOBS={}", self.jobs())].to_vec();
+            "-DMKW_BUILD_TESTS=OFF"].to_vec();
         if cfg!(windows) {
             args.extend(args!["-DCMAKE_C_COMPILER=clang", "-DCMAKE_CXX_COMPILER=clang++"]);
         } else {
@@ -332,7 +359,12 @@ impl Pipeline<'_> {
                 "-DCMAKE_C_COMPILER=x86_64-w64-mingw32-clang", "-DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-clang++",
                 "-DCMAKE_RC_COMPILER=x86_64-w64-mingw32-windres"]);
         }
-        self.exec(&ws.at(tools::CMAKE), &args, log, cancel)
+        args
+    }
+
+    /// The version of what was built before, if a build now would update it.
+    pub fn other_version(&self) -> Option<String> {
+        if self.quest() { quest_build::other_version(self.ws) } else { launcher::other_version(self.ws) }
     }
 
     pub fn requirements(&self) -> Vec<Requirement> {
