@@ -5493,4 +5493,7 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
 - The game kept about 60 fps and about 60 worker cycles a second, each queueing one window image. Headset images went from 83-91 to 62-70 a
   second at about the time the recording started. No `Presentation job took` or `Presenter fell behind` lines.
 - **Likely cause:** the graphics card is full in sports. Not measured, and how often Windows shows the window is not logged. No code changed.
+- Second try, "Recording still did not work well" (run base_1798339445): 30965 of 40087 frames skipped (77%). OBS logged
+  `Running as administrator: false` and the same encoder settings (Simple output mode), and the game ran at 90 Hz, `render_scale` 1.0 and
+  antialiasing on, so none of the advice was in effect. Headset images again about 67 a second.
 - `docs/guide/recording.md` has the advice. **Not checked:** whether OBS as administrator or its other settings fix it here.

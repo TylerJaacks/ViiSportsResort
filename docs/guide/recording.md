@@ -5,7 +5,9 @@ headset's own recorder. VR already keeps the graphics card busy, so most of this
 
 ## Quick setup with OBS
 
-1. Close OBS, right-click it and choose **Run as administrator**. Windows then lets OBS go ahead of the game on the graphics card.
+1. Close OBS, right-click it and choose **Run as administrator**. It can then ask Windows for priority on the graphics card.
+   To do this every time, open the properties of the OBS shortcut and tick **Run this program as an administrator** under **Compatibility**.
+   To check it, open **Help → Log Files → View Current Log**: near the top it must say `Running as administrator: true`.
 2. Put your headset on, start the game and wait for the menu.
 3. Drag the game window larger. The recording is only as sharp as the window, which starts small.
 4. In OBS, add a **Game Capture** source, set its mode to **Capture specific window** and pick `ViiSportsResort.exe`.
@@ -38,8 +40,9 @@ Resize the window before you start recording: OBS has to restart its capture at 
 
 ## OBS settings
 
-Starting values for an NVIDIA card, under **Settings → Output** and **Settings → Video**. Raise them one at a time once a test
-recording is clean.
+Starting values for an NVIDIA card. In **Settings → Output**, first set **Output Mode** to **Advanced** and open the **Recording** tab:
+Simple mode does not show look-ahead or multipass, and its recording presets can turn both on. Resolution and frame rate are in
+**Settings → Video**. Raise the values one at a time once a test recording is clean.
 
 | Setting | Start with | Why |
 | --- | --- | --- |
