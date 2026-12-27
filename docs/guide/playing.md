@@ -31,6 +31,9 @@ Button names are for Meta Touch controllers.
 | Left stick            | Nunchuk stick / D-pad          | Walking in several sports                         |
 | Right stick           | 1 / 2                          | Snap turn in several sports; see each page |
 
+With `controller_mode = "gamepad"` (**VR** tab), the settings panel opens with a click of both thumbsticks instead of **Y**, and the
+game's rumble is off.
+
 Every teleport, snap turn and recenter blinks the view black for a moment.
 
 ## Settings (`UserData\Config.toml`)

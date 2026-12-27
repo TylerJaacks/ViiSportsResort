@@ -5541,3 +5541,11 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
 - The game still runs behind the screen, as before. It applies to the PC too, where a cold cache had the same fault.
 - **Headset check (user: "It works", run base_1798347949, Quest 3):** prewarm finished (6627 pipelines, 7.8 s, all from the cache), then the
   controllers became active, then the first immersive picture. **Not checked:** a first start with an empty cache, which waits longer.
+
+## Controller mode: what new players get (2026-12-26)
+
+- The default is `controller_mode = "wii_remote"`, but every logged headset run before this date on the development PC was `gamepad`. The
+  sports read the published hand sample in both modes. Differences: the settings panel button (left Y, or both thumbsticks), and
+  `UpdateRumble`, which passes on the game's rumble only in Wii Remote mode.
+- **Headset check on PC (user: "That feels better honestly"):** switched to Wii Remote at 23:50, then Table Tennis and Golf
+  (base_1798350600). The default stays. **Not checked:** Wii Remote mode on the Quest, and in the other sports.
