@@ -5523,4 +5523,8 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
   90 Hz headset and a test scene (a changed copy of `stereo_frame_worker_smoke.cpp`, not kept): the picture matched the expected crop of the
   eye with and without steadying, and the captured window matched the picture with `mirror_view` on both eyes. That test needs its own alpha
   compare, swap table and depth range set, or the eyes are black.
-- **Not checked:** a sport in a headset, how the steadying looks with real head movement, and whether OBS now keeps up.
+- **User's recording** (run base_1798342584, 8 minutes, Golf, Frisbee Dog, Table Tennis, Swordplay): the window was captured at 1920x1080 and
+  shows the VR view. OBS, now as administrator, wrote 28542 of 28604 frames and logged no skipped or lagged ones (77% skipped before). About 72
+  headset images a second, the game mostly at 60. Which of the two changes did it was not separated. The file was HEVC at only 2500 kbit/s
+  ("Same as stream"), and Premiere Pro refused the MKV; both are now in `docs/guide/recording.md`.
+- **Not checked:** how the steadying looks with real head movement (it was off).

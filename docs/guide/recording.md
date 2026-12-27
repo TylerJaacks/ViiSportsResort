@@ -76,7 +76,14 @@ Simple mode does not show look-ahead or multipass, and its recording presets can
 | Preset | P3 or lower | Higher presets need more of the card |
 | Look-ahead | Off | Uses the part of the card that draws the game |
 | Multipass | Off | Encodes each frame in one go |
-| Recording format | MKV | The file survives a crash. **File → Remux Recordings** turns it into MP4 |
+| Rate control | CQP, with CQ level 20 | Keeps the quality even. Lower numbers look better and make larger files |
+| Recording format | Hybrid MP4 | Survives a crash like MKV, and video editors open it |
+
+In Simple mode, do not leave **Recording Quality** on **Same as stream**: that records at the low bitrate meant for streaming, which turns
+grass, sand and fast turns blocky. **High Quality, Medium File Size** is a good start.
+
+If your editor cannot open an MKV recording (Premiere Pro says "We were unable to open the file on disk"), the recording is usually fine:
+**File → Remux Recordings** in OBS makes an MP4 of it in seconds, without losing quality.
 
 Virtual Desktop, Quest Link and Steam Link also encode video for the headset, on the same card as your recording.
 
