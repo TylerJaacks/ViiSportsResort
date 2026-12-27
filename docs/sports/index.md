@@ -19,14 +19,14 @@ All twelve sports can be played in first person with your tracked hands.
 | [Golf](./golf/) | Golf | Good | |
 | [Table Tennis](./table-tennis/) | [Match](./table-tennis/match), [Return Challenge](./table-tennis/return-challenge) | Good | A shadow on the ground can flicker |
 | [Archery](./archery/) | Archery | Good | The bow is always in the left hand |
-| [Bowling](./bowling/) | [10-Pin](./bowling/10-pin), [100-Pin](./bowling/100-pin) | 10-Pin: Good. 100-Pin: Playable | Spin Control is not adapted |
+| [Bowling](./bowling/) | [10-Pin](./bowling/10-pin), [100-Pin](./bowling/100-pin) | 10-Pin: Good. 100-Pin: Playable | Spin Control works too |
 | [Frisbee](./frisbee/) | [Frisbee Dog](./frisbee/dog), [Frisbee Golf](./frisbee/golf) | Playable | Still being tuned |
 | [Basketball](./basketball/) | [3-Point Contest](./basketball/three-point-contest), [Pickup Game](./basketball/pickup-game) | Playable | **Pickup Game can cause strong nausea** |
 | [Wakeboarding](./wakeboarding/) | Wakeboarding | New | |
 | [Power Cruising](./power-cruising/) | Power Cruising | New | |
 | [Canoeing](./canoeing/) | Speed Challenge | New | Stuttered badly in one session; the cause is not known |
 | [Cycling](./cycling/) | Road Race | New | |
-| [Air Sports](./air-sports/) | [Skydiving](./air-sports/skydiving), [Island Flyover](./air-sports/island-flyover) | Skydiving: Rough. Island Flyover: New | **Both can cause strong nausea.** Dogfight is not adapted |
+| [Air Sports](./air-sports/) | [Skydiving](./air-sports/skydiving), [Island Flyover](./air-sports/island-flyover) | Skydiving: Rough. Island Flyover: New | **Both can cause strong nausea.** Dogfight needs two players |
 
 The [menus](./menus) are also in 3D.
 

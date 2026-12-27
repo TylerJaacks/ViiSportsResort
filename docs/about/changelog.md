@@ -22,10 +22,9 @@ The first public beta: *Wii Sports Resort* in VR, for PC VR and Quest, made from
 
 - **Skydiving**, **Pickup Game** and **Island Flyover** can cause strong nausea.
 - On Quest, several sports run below 60 fps, Basketball can freeze for seconds and Golf has shading problems.
-- Dogfight and Bowling's Spin Control are not adapted to VR.
 - On-screen tips still describe the Wii Remote in the newer sports.
 - Showdown's frame pacing is uneven, and a shadow can flicker on the ground in Table Tennis.
-- There is one player only.
+- There is one player only, so Dogfight, which needs two, cannot be played.
 
 ### What you need
 

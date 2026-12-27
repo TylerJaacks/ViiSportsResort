@@ -26,7 +26,7 @@ The ball is in your hand and leaves when you open your grip.
 - [10-Pin](./10-pin)
 - [100-Pin](./100-pin)
 
-Spin Control is not adapted to VR.
+Spin Control works in VR too.
 
 ## Opinionated changes
 
