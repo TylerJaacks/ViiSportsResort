@@ -11,7 +11,3 @@ The standard game.
 ## Controls
 
 The [Bowling controls](./#controls).
-
-## Screenshots
-
-<Screenshot name="bowling-10-pin.png" caption="10-Pin" />

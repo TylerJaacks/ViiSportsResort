@@ -15,7 +15,3 @@ The [Table Tennis controls](./#controls).
 ## Known issues
 
 - The ground-shadow glitch also appears here.
-
-## Screenshots
-
-<Screenshot name="table-tennis-return-challenge.png" caption="Return Challenge" />

@@ -5477,3 +5477,10 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
   (`VIISPORTS_TEST_RELEASES`, debug builds only): replaced and running again after 3 s, kit data kept, `update` folder gone. The Build page
   then showed the note and ticked only "Download the build tools" (one tool had another SHA-256 on record) and "Compile the game".
 - **Not checked:** a real release from GitHub (there is none yet), a full-size package, and compiling the game after an update.
+
+## Docs polished for the public beta 0.1.0 (2026-12-26)
+
+- Status words on `docs/sports/index.md`: Good, New, Playable, Rough. The empty screenshot boxes are gone; `<Screenshot>` now always shows an image.
+- `docs/about/changelog.md`: `release.yml` puts the section of the tag's version in the draft release, and stops if there is none.
+- The beta must not be marked as a pre-release on GitHub: the builder asks for `releases/latest`, which leaves those out.
+- `.github/ISSUE_TEMPLATE/`: a form for problem reports. **Not checked:** the draft step of `release.yml` on GitHub; only its `awk` line was run here.

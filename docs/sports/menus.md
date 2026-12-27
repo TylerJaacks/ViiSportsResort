@@ -15,8 +15,3 @@
 | Point | Aim the right controller |
 | Select | **A** |
 | Back | Right trigger (B) |
-
-## Screenshots
-
-<Screenshot name="menu-title.png" caption="Title screen with the beach around you" />
-<Screenshot name="menu-sport-select.png" caption="Sport select" />

@@ -2,7 +2,7 @@
 
 The disc follows your right hand, and leaves it when you let go in a swing.
 
-**State:** both modes are playable and have been tuned over many headset runs; neither has a final sign-off.
+**State:** playable. Both modes are still being tuned.
 
 ## Changes from vanilla
 
@@ -22,10 +22,6 @@ The disc follows your right hand, and leaves it when you let go in a swing.
 
 - [Frisbee Dog](./dog)
 - [Frisbee Golf](./golf)
-
-## Screenshots
-
-<Screenshot name="frisbee-overview.png" caption="The disc in hand" />
 
 ## Opinionated changes
 

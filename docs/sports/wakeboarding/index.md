@@ -5,8 +5,7 @@
 You stand on the board behind the boat and hold the tow handle in both hands. Tilt it to steer, and flick it up on a
 wave to jump.
 
-**State:** playable. Ridden twice in a headset; the second ride, after the fixes to Free Cruising and to the jumps, found
-no new problems.
+**State:** new.
 
 ## Changes from vanilla
 

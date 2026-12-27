@@ -10,10 +10,10 @@ the code or run each step yourself, see [Manual building](/guide/building).
 It is an app with four pages: **Play** starts the game, **Build** makes it from your own disc, **Miis** edits the Miis
 on the game's virtual NAND, and **Saves** backs up your progress and moves it to and from a Quest. It is written in Rust with [Tauri](https://tauri.app).
 
-| System       | State                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------ |
-| Windows x64  | Released as a package                                                                      |
-| Linux, macOS | Built [from a clone](/guide/building)                                                      |
+| System       | How to get it                      |
+| ------------ | ---------------------------------- |
+| Windows x64  | [The release](#getting-it)         |
+| Linux, macOS | [From a clone](#from-a-clone)      |
 
 The game itself is a Windows program. On Linux and macOS the builder makes that same Windows game and
 starts it with Wine (`wine` on the `PATH`, or the program named in the `VIISPORTS_WINE` variable) or Steam's Proton.
@@ -39,14 +39,11 @@ Then:
 
 ## Getting it
 
-::: warning No release yet
-The first release will be on the [releases page](https://github.com/meponderR/ViiSportsResort/releases). Until then there are
-[dev builds](https://github.com/meponderR/ViiSportsResort/actions/workflows/release.yml?query=branch%3Amain+is%3Asuccess):
-sign in to GitHub, open the newest run and download the zip under **Artifacts**. They are made automatically from the newest
-code.
-:::
+Download `ViiSportsBuilder-<version>-win-x64.zip` from the [latest release](https://github.com/meponderR/ViiSportsResort/releases/latest). The program is not signed, so
+Windows may say that it protected your PC. The release page has the zip's SHA-256 if you want to check it; then choose **More info**
+and **Run anyway**.
 
-**The release** is an archive that needs no clone, .NET, Python or Visual Studio.
+The release needs no clone, .NET, Python or Visual Studio.
 
 | In the folder          | What it is                                                                                         |
 | ---------------------- | -------------------------------------------------------------------------------------------------- |
@@ -78,7 +75,9 @@ downloads the release, checks its SHA-256, replaces the builder and starts it ag
 
 Nothing about you is sent: GitHub sees your IP address and the builder's version, as with any download.
 
-**From a clone** it needs [Rust](https://rustup.rs) 1.91 or newer, the .NET SDK (8 or newer) and Python. The game then
+### From a clone
+
+This needs [Rust](https://rustup.rs) 1.91 or newer, the .NET SDK (8 or newer) and Python. The game then
 goes to `build\out`. Run this in `src/builder`:
 
 ```powershell

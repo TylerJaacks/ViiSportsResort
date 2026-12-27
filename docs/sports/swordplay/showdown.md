@@ -18,7 +18,3 @@ The [Swordplay controls](./#controls).
 
 - How often the closest enemy attacks may need tuning.
 - Frame pacing is uneven (the game runs at 60 fps on a faster headset).
-
-## Screenshots
-
-<Screenshot name="swordplay-showdown.png" caption="Facing the crowd" />

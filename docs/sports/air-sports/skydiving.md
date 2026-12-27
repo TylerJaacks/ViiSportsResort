@@ -1,8 +1,8 @@
 # Air Sports: Skydiving
 
-
 ## Notes from the developer
-This may be the very worst sport in the VR mod. This sport was absolutely not meant to be played in first person. It is incredibly disorienting and nauseating. The controls are also very bad, and the game is not designed for first person. The original game has a third-person view of your Mii falling, with your Wii Remote controlling the Mii 1:1. In VR, you are the Mii, and the controls cannot be made to feel natural. 
+
+This may be the very worst sport in the VR mod. This sport was absolutely not meant to be played in first person. It is incredibly disorienting and nauseating. The controls are also very bad, and the game is not designed for first person. The original game has a third-person view of your Mii falling, with your Wii Remote controlling the Mii 1:1. In VR, you are the Mii, and the controls cannot be made to feel natural.
 
 Furthermore, due to the immense nausea, I was not able to play and improve this mode much. I do not want to play it anymore. If anyone wants to improve it, you are more than welcome to do so; however, I do not wish that nausea on anyone. I am happy to accept pull requests for improvements!
 
@@ -10,9 +10,7 @@ Furthermore, due to the immense nausea, I was not able to play and improve this 
 
 The skydive over Wuhu Island in Air Sports. The original also opens with it on a new save; this version skips that.
 
-**State:** playable and parked. A full skydive was played in a headset, and the view and the rebuilt hand steering were
-judged good enough. It can cause strong nausea. Steering with the left stick has only been checked on the desktop. Pull
-requests are welcome.
+**State:** rough. The whole skydive can be played, but it can cause strong nausea. Pull requests are welcome.
 
 ## Changes from vanilla
 

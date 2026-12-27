@@ -9,5 +9,5 @@
 | **Thumbstick walking** (4 m/s) inside a box behind the table | The game moves your Mii to the ball | You stand where your Mii is, and the game no longer moves you. | Speed: yes |
 | **Height reset on Right B** (your current standing head = the Mii's eye height) | — | Recalibrates the world scale on the fly. | No |
 | **No Mii close-up at the start of the Return Challenge** in VR | The game shows your Mii from the front before play | You stand at the table from the start. | No |
-| **No ground shadow overlays** in VR Table Tennis (the 4-vertex EGG ShadowTexture quads are not drawn; models keep the shadow in their own materials) | Soft character shadows on the grass and table | They drew a dark, flickering circle around the table and the shadow of your hidden Mii (user: "Shadows are fixed"). | Yes |
+| **No ground shadow overlays** in VR Table Tennis (the 4-vertex EGG ShadowTexture quads are not drawn; models keep the shadow in their own materials) | Soft character shadows on the grass and table | They drew a dark, flickering circle around the table and the shadow of your hidden Mii. | Yes |
 

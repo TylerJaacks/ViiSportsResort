@@ -4,8 +4,7 @@
 
 You sit in the canoe with the paddle in both hands. Put the blade in the water and pull it from front to back.
 
-**State:** new. Tried five times in a headset; paddling and speed feel good. The fourth ride stuttered badly: the headset software often held up the game for
-30 to 100 ms. The fifth ran well with no fix for it, so it **may come back**. Other sessions have had it too; the reason is not known.
+**State:** new; paddling and speed feel good.
 
 ## Changes from vanilla
 
@@ -31,7 +30,9 @@ You sit in the canoe with the paddle in both hands. Put the blade in the water a
 - The blade has to be in the water you see. Strokes above it do nothing.
 - Paddling backward (blade in the water from back to front) hardly moves the canoe. If the blade still touches the water on its way back, the canoe even goes
   forward, because the game gives backward strokes much less push.
-- How sharply a dragged paddle turns the canoe is a first guess.
+- One session stuttered badly, because the headset software held up the game for 30 to 100 ms at a time. The cause is not known, so
+  it **may come back**.
+- How sharply a dragged paddle turns the canoe may still be tuned.
 - A paddle held flatter than 75° from upright does not count.
 - The paddle's reflection in the water is not drawn.
 - The tips on the screen still describe the Wii Remote.

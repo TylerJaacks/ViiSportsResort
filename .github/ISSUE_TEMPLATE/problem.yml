@@ -1,0 +1,44 @@
+name: Report a problem
+description: Something in the game or the builder does not work
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Look at the [known problems](https://meponderr.github.io/ViiSportsResort/about/changelog) first.
+        **Never attach game files:** no disc image, fonts, finished game or `ViiSportsQuest.apk`.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: At the bottom left in the builder
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [PC VR, Quest standalone, The builder]
+    validations:
+      required: true
+  - type: input
+    id: headset
+    attributes:
+      label: Headset, and graphics card for PC VR
+  - type: input
+    id: sport
+    attributes:
+      label: Sport and mode
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        PC game: the newest `UserData\Logs\base_*\console.log`. Builder: `kit\build\logs\builder.log`.
+        Remove file paths you would rather not share.

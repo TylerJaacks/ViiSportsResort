@@ -11,7 +11,3 @@ A match against a CPU Mii.
 ## Controls
 
 The [Table Tennis controls](./#controls).
-
-## Screenshots
-
-<Screenshot name="table-tennis-match.png" caption="A rally" />

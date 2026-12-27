@@ -16,7 +16,3 @@ Five racks, against the clock.
 | Take a ball | Grip or trigger with your hand at the ball |
 | Guide the shot (optional) | Other palm beside the ball |
 | Shoot | Throw and let go |
-
-## Screenshots
-
-<Screenshot name="basketball-3-point.png" caption="At the rack" />

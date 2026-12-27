@@ -35,23 +35,29 @@ Every teleport, snap turn and recenter blinks the view black for a moment.
 
 ## Settings (`UserData\Config.toml`)
 
-| Key                            | Meaning                                                                                                                                                                                                                                                             |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `[paths] dvd_root`             | Another extracted disc; without it the game uses the `disc` folder next to it                                                                                                                                                                                       |
-| `[vr] frame_interpolation_fps` | `1` draws a new image for every headset refresh, between the game's 60 frames a second; `0` turns that off. On by default on the PC. A game from builder 0.2.1 or older jitters with `1`: rebuild it. A `Config.toml` made by 0.2.2 has `0`: set it to `1` yourself |
-| `[vr] refresh_rate`            | The headset's refresh rate in Hz; `0` leaves it to the headset                                                                                                                                                                                                      |
-| `[vr] render_scale`            | Headset resolution, `0.25` to `2.0`                                                                                                                                                                                                                                 |
-| `[vr] antialiasing`            | `true` smooths edges in the headset (4 samples per pixel), so thin things far away shimmer less; `false` saves graphics card time. On by default on the PC                                                                                                          |
-| `[vr] mirror_view`             | What the desktop window shows: `left`, `right`, `both`, `normal` or `none`                                                                                                                                                                                          |
-| `[audio] volume`, `muted`      | Volume from `0.0` to `1.0`, and mute                                                                                                                                                                                                                                |
-| `[video] show_fps`             | Frame rate in the desktop window                                                                                                                                                                                                                                    |
-| `[game] us_text`               | American text, if you [added it](/guide/builder#american-english-text)                                                                                                                                                                                                       |
+| Key | Meaning |
+| --- | --- |
+| `[paths] dvd_root` | Another extracted disc; without it the game uses the `disc` folder next to it |
+| `[vr] frame_interpolation_fps` | `1` draws a new image for every headset refresh, between the game's 60 frames a second; `0` turns that off. On by default on the PC, off on the Quest. |
+| `[vr] refresh_rate` | The headset's refresh rate in Hz; `0` leaves it to the headset |
+| `[vr] render_scale` | Headset resolution, `0.25` to `2.0` |
+| `[vr] antialiasing` | `true` smooths edges in the headset (4 samples per pixel), so thin things far away shimmer less; `false` saves graphics card time. On by default on the PC |
+| `[vr] mirror_view` | What the desktop window shows: `left`, `right`, `both`, `normal` or `none` |
+| `[audio] volume`, `muted` | Volume from `0.0` to `1.0`, and mute |
+| `[video] show_fps` | Frame rate in the desktop window |
+| `[game] us_text` | American text, if you [added it](/guide/builder#american-english-text) |
 
 All but `dvd_root` and `antialiasing` can also be changed on the builder's [Play page](/guide/builder#play).
 
 There is no in-game menu for the [opinionated changes](/sports/) yet; they are always on in VR.
 
-## Logs
+## Comfort
 
-`UserData\Logs\base_*\console.log`. Include the newest one in a bug report, after checking it for file paths
-you would rather not share.
+Some sports move the view a lot. **Skydiving**, **Pickup Game** and **Island Flyover** can cause strong nausea. If you are new to VR,
+start with Archery, Bowling, Golf or Table Tennis, where you mostly stand still.
+
+## Reporting a problem
+
+[Open an issue](https://github.com/meponderR/ViiSportsResort/issues/new/choose) and say which sport and mode, which headset, PC or Quest, and which version (the builder
+shows it at the bottom left). On a PC, add the newest `UserData\Logs\base_*\console.log`, after checking it for file paths you would
+rather not share. Never attach your disc image, fonts, the finished game or `ViiSportsQuest.apk`.

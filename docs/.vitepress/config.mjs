@@ -11,7 +11,7 @@ const sport = (text, base, pages = []) => ({
 
 export default defineConfig({
     title: "ViiSports Resort",
-    description: "Unofficial, VR recompilation of Wii Sports Resort. Bring your own disc.",
+    description: "An unofficial VR port of Wii Sports Resort for PC VR and Quest. Bring your own disc.",
     lang: "en-US",
     base,
     srcExclude: ["**/_*.md", "**/README.md"],
@@ -24,7 +24,9 @@ export default defineConfig({
             { text: "Desktop builder", link: "/guide/builder" },
             { text: "Sports", link: "/sports/" },
             { text: "Technical", link: "/technical/" },
+            { text: "0.1.0 beta", link: "/about/changelog" },
         ],
+        socialLinks: [{ icon: "github", link: "https://github.com/meponderR/ViiSportsResort" }],
         sidebar: [
             {
                 text: "Start here",
@@ -34,6 +36,7 @@ export default defineConfig({
                     { text: "The desktop builder", link: "/guide/builder" },
                     { text: "Playing: setup and controls", link: "/guide/playing" },
                     { text: "Manual building", link: "/guide/building" },
+                    { text: "Release notes", link: "/about/changelog" },
                     { text: "Credits", link: "/about/credits" },
                 ],
             },

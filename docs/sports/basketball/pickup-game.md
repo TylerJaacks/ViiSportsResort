@@ -4,7 +4,7 @@ A short game with teammates and opponents.
 
 ## Notes from the developer
 
-- This game is extraordinarily sickening to play in VR. 
+- This game is extraordinarily sickening to play in VR.
 
 ## Changes from vanilla
 
@@ -19,8 +19,3 @@ A short game with teammates and opponents.
 ## Controls
 
 The [Basketball controls](./#controls).
-
-## Screenshots
-
-<Screenshot name="basketball-pickup.png" caption="Dribbling past a defender" />
-<Screenshot name="basketball-dunk.png" caption="A dunk" />

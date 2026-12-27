@@ -2,8 +2,7 @@
 
 You hold the sword. It follows your controller one to one, and the hit box is the blade you see.
 
-**State:** signed off after headset play. The blade-contact blocking, sword-hand swapping, Speed Slice grip and
-recent Showdown fixes came later and are only partly tested.
+**State:** good.
 
 ## Changes from vanilla
 
@@ -31,10 +30,6 @@ recent Showdown fixes came later and are only partly tested.
 - [Duel](./duel)
 - [Speed Slice](./speed-slice)
 - [Showdown](./showdown)
-
-## Screenshots
-
-<Screenshot name="swordplay-overview.png" caption="First person, sword raised" />
 
 ## Opinionated changes
 

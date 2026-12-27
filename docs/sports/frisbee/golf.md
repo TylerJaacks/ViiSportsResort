@@ -22,8 +22,3 @@ Golf with a disc, on the island's courses.
 | Hold and throw | Right grip or trigger, swing, release |
 | Hole information | Look at your left wrist |
 | Recenter | **B** |
-
-## Screenshots
-
-<Screenshot name="frisbee-golf-tee.png" caption="The tee, with the throw corridor" />
-<Screenshot name="frisbee-golf-window.png" caption="The floating flight window" />

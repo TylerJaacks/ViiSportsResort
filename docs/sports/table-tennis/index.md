@@ -2,7 +2,7 @@
 
 Stand at the table with the paddle in your hand.
 
-**State:** playable and accepted after eleven rounds of headset tuning. A ground-shadow glitch is open.
+**State:** good. One shadow glitch is open.
 
 ## Changes from vanilla
 
@@ -25,10 +25,6 @@ Stand at the table with the paddle in your hand.
 
 - [Match](./match)
 - [Return Challenge](./return-challenge)
-
-## Screenshots
-
-<Screenshot name="table-tennis-overview.png" caption="At the table" />
 
 ## Opinionated changes
 

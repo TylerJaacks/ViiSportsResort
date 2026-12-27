@@ -6,8 +6,7 @@ page is for working on the code, or for running each step yourself.
 :::
 
 ::: danger Written entirely by AI
-The build scripts and these steps were written by AI. They come from a working development machine and have
-**not** been verified end to end on a clean one. Read scripts before you run them.
+The build scripts and these steps were written by AI. Read scripts before you run them.
 :::
 
 ## What you need
@@ -161,7 +160,8 @@ No workflow needs a disc, fonts or any secret.
     `ViiSportsBuilder-0.1.0-dev.1a2b3c4-win-x64.zip`. Find it at the bottom of the run's page under **Artifacts**. It is kept
     for 30 days, and GitHub only lets you download it when you are signed in.
   - For a tag it goes into a **draft** release, which you check and publish yourself. The tag must be `v` and the version, such
-    as `v0.1.0`.
+    as `v0.1.0`, and [`docs/about/changelog.md`](/about/changelog) must have a section for that version: it becomes the release's text.
+    Do not mark it as a pre-release, not even a beta: the builder would not offer it as an update.
 - **Docs** (`.github/workflows/docs.yml`) publishes these pages to GitHub Pages when they change on `main`.
 
 Let a dev build finish on `main` before the first tag, and again after a change to how Dawn is built. Dawn takes most of the

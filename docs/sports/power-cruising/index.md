@@ -5,7 +5,7 @@
 You sit on the jet ski and hold its handlebar with both hands. Raise one end to turn, like tilting the Wii Remote and
 Nunchuk in the original.
 
-**State:** new. Tried in a headset, with no open complaints after the latest rides.
+**State:** new.
 
 ## Changes from vanilla
 

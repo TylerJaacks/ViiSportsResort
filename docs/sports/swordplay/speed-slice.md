@@ -16,7 +16,3 @@ Slice the object in the called direction before the CPU does.
 | Slice | Swing while holding it |
 | Swap hands | Tap the empty hand's grip |
 | Recenter | **B** |
-
-## Screenshots
-
-<Screenshot name="swordplay-speed-slice.png" caption="The object between you and the CPU" />

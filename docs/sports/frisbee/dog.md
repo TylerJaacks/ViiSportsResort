@@ -19,11 +19,6 @@ Throw the disc down the beach for the dog to catch on the target.
 | Pick up the disc | Point at the dog, then trigger or grip |
 | Throw | Hold, swing, release |
 
-## Screenshots
-
-<Screenshot name="frisbee-dog-pickup.png" caption="The pick-up callout above the dog" />
-<Screenshot name="frisbee-dog-throw.png" caption="The disc in flight" />
-
 ## Known issues
 
 - Letting go while the balloons are still coming up keeps the disc in your hand; swing and let go again.

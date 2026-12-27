@@ -189,7 +189,7 @@ def readme(version, dev=None):
   - the Visual C++ runtime: https://aka.ms/vs/17/release/vc_redist.x64.exe""" if WINDOWS else """  - about 10 GB of free space and an internet connection
   - Wine or Proton to play: this makes the Windows version of the game
   - on Linux: WebKitGTK 4.1 (libwebkit2gtk-4.1) and OpenSSL 3"""
-    title = f"{version}, dev build of commit {dev}. Not a release: it may not work." if dev else version
+    title = f"{version}, dev build of commit {dev}. Not a release: it may not work." if dev else f"{version} (public beta)"
     return f"""ViiSports Builder {title}
 
 This project is written entirely by AI: the code and documentation were written by AI and no human has reviewed the
@@ -220,6 +220,9 @@ Licence: GPL-3.0 (LICENSE.txt). The sources are in the kit folder. Parts keep th
 kit/THIRD-PARTY-NOTICES.md, THIRD-PARTY.txt, kit/src/runtime/third_party, kit/src/aurora-main/LICENSE, kit/tools/dawn-vulkan/licenses,
 kit/tools/quest-kit/licenses. .NET and YamlDotNet, in
 the translator, are under the MIT licence.
+
+Help, controls and known problems: https://meponderr.github.io/ViiSportsResort/
+Report a problem: https://github.com/meponderR/ViiSportsResort/issues
 
 Not affiliated with or endorsed by Nintendo.
 """

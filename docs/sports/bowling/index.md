@@ -2,7 +2,7 @@
 
 The ball is in your hand and leaves when you open your grip.
 
-**State:** shelved in December 2026, then resumed. 10-Pin works well in the headset.
+**State:** 10-Pin is good, 100-Pin is playable.
 
 ## Changes from vanilla
 
@@ -26,11 +26,7 @@ The ball is in your hand and leaves when you open your grip.
 - [10-Pin](./10-pin)
 - [100-Pin](./100-pin)
 
-Spin Control has not been worked on.
-
-## Screenshots
-
-<Screenshot name="bowling-overview.png" caption="Ball in hand at the foul line" />
+Spin Control is not adapted to VR.
 
 ## Opinionated changes
 

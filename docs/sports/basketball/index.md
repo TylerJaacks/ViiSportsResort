@@ -2,7 +2,7 @@
 
 Pick the ball up, dribble, pass and shoot with your hands.
 
-**State:** both modes have been played.
+**State:** playable. The Pickup Game can cause strong nausea; the 3-Point Contest moves you far less.
 
 ## Changes from vanilla
 
@@ -27,10 +27,6 @@ Pick the ball up, dribble, pass and shoot with your hands.
 
 - [3-Point Contest](./three-point-contest)
 - [Pickup Game](./pickup-game)
-
-## Screenshots
-
-<Screenshot name="basketball-overview.png" caption="Ball in hand" />
 
 ## Opinionated changes
 

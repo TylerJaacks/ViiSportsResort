@@ -30,9 +30,9 @@ That means three things:
 
 | Platform                  | State                                                |
 | ------------------------- | ---------------------------------------------------- |
-| Windows x64 PCVR (OpenXR) | The one that is developed and played                 |
-| Windows flat screen       | Boots and plays; receives little attention           |
-| Meta Quest 3 standalone   | Runs, too slow in places, [parked](/technical/quest) |
+| Windows x64 PCVR (OpenXR) | The main version                                     |
+| Windows flat screen       | Only for development: the game needs a headset       |
+| Meta Quest 3 standalone   | Runs, but [below 60 fps](/technical/quest) in several sports |
 | Steam Frame / SteamOS     | A target; no work done                               |
 
 ## Standing on

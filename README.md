@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/public/branding/banner.svg" alt="ViiSports Resort" width="720"></p>
 
-# ViiSports Resort
+# ViiSports Resort · public beta 0.1.0
 
 > [!WARNING]
 > **This project is entirely written by AI**, directed and headset-tested by one person, **meponder**. No human has reviewed
@@ -17,9 +17,7 @@ sword, club, paddle or ball. It is a native Vulkan and OpenXR program made by st
 
 The **desktop builder** is a Windows app that makes the game from your disc image and starts it.
 
-1. Get the builder. There is no [release](https://github.com/meponderR/ViiSportsResort/releases) yet; until then, sign in to GitHub
-   and take a [dev build](https://github.com/meponderR/ViiSportsResort/actions/workflows/release.yml?query=branch%3Amain+is%3Asuccess):
-   open the newest run and look under **Artifacts**.
+1. Download `ViiSportsBuilder-<version>-win-x64.zip` from the [latest release](https://github.com/meponderR/ViiSportsResort/releases/latest).
 2. Unpack it anywhere you can write to and start `ViiSportsBuilder.exe`.
 3. On **Build**, choose your disc image, add your Wii's two font files and press **Build**. To play without a PC, choose
    **Quest** at the top first.
@@ -31,9 +29,12 @@ The [full quick start](https://meponderr.github.io/ViiSportsResort/guide/builder
 
 ## What works
 
-Swordplay, Golf, Table Tennis, Frisbee, Basketball, Bowling, Archery, Wakeboarding, Power Cruising, Canoeing, Cycling and Air
-Sports can all be played in VR, some better than others. Skydiving can cause strong nausea.
-[See the state of each](https://meponderr.github.io/ViiSportsResort/sports/).
+All twelve sports can be played in first person: Swordplay, Golf, Table Tennis, Archery, Bowling, Frisbee, Basketball, Wakeboarding,
+Power Cruising, Canoeing, Cycling and Air Sports. Some are polished, some are new, and Skydiving, Pickup Game and Island Flyover can
+cause strong nausea. On Quest, several sports run below 60 fps.
+
+See the [state of each sport](https://meponderr.github.io/ViiSportsResort/sports/) and the [release notes](https://meponderr.github.io/ViiSportsResort/about/changelog). Found a problem?
+[Report it](https://github.com/meponderR/ViiSportsResort/issues/new/choose).
 
 ## Credits
 

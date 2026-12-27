@@ -5,7 +5,7 @@
 You stand at the archer's place with the bow in your left hand. Your right hand takes the string and the arrow, pulls
 back and lets go.
 
-**State:** playable; played in a headset and found good, with one player.
+**State:** good.
 
 ## Changes from vanilla
 

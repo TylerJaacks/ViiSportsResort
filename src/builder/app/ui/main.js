@@ -18,7 +18,7 @@ export function show(name) {
 
 async function begin() {
   const info = await invoke("start");
-  $("version").textContent = `Version ${info.version}`;
+  $("version").textContent = `Public beta ${info.version}`;
   const found = info.root !== null;
   document.querySelectorAll("nav [data-page]").forEach((b) => (b.disabled = !found));
   if (!found) return show("locate");

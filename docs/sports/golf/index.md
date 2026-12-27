@@ -3,7 +3,7 @@
 A two-handed club in your hands, on the game's own courses. ViiSports detects the contact with the club face and
 launches the ball; the game keeps the flight, wind and scoring.
 
-**State:** signed off after headset play, then heavily tuned.
+**State:** good.
 
 ## Changes from vanilla
 
@@ -27,17 +27,10 @@ launches the ball; the game keeps the flight, wind and scoring.
 | Hole information | Look at your left wrist |
 | Recenter | **B** |
 
-## Screenshots
-
-<Screenshot name="golf-address.png" caption="Addressing the ball, with the aim line" />
-<Screenshot name="golf-wrist-panel.png" caption="The wrist panel" />
-<Screenshot name="golf-shot-window.png" caption="The floating landing window" />
-
 ## Opinionated changes
 
 <!--@include: ./_opinionated.md-->
 
 ## Known issues
 
-- Temporary diagnostic logging is still in the code.
 - Shading problems on Quest standalone.

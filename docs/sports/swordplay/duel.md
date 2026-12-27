@@ -14,8 +14,3 @@ Knock the other Mii off the platform.
 ## Controls
 
 The [Swordplay controls](./#controls).
-
-## Screenshots
-
-<Screenshot name="swordplay-duel.png" caption="A duel on the platform" />
-<Screenshot name="swordplay-duel-block.png" caption="Blades meeting in a block" />

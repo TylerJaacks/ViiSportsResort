@@ -24,19 +24,19 @@ strings and jump tables.
 | --- | ---------- | ------------------------------------------------ | ---------------------- |
 | 0–3 | —          | Boot, save data, title, Mii select               | [Menus](/sports/menus) |
 | 4   | `SwfScene` | [Swordplay](/sports/swordplay/)                  | Yes                    |
-| 5   | `JskScene` | [Power Cruising](/sports/power-cruising/) | New; felt good in a headset |
+| 5   | `JskScene` | [Power Cruising](/sports/power-cruising/) | Yes |
 | 6   | `ArcScene` | [Archery](/sports/archery/)                      | Yes |
 | 7   | `FldScene` | [Frisbee Dog](/sports/frisbee/dog)               | Yes                    |
 | 8   | `BskScene` | [Basketball](/sports/basketball/)                | Yes                    |
 | 9   | `BwlScene` | [Bowling](/sports/bowling/)                      | Yes                    |
-| 10  | `CanScene` | [Canoeing](/sports/canoeing/) | New; felt good in a headset |
+| 10  | `CanScene` | [Canoeing](/sports/canoeing/) | Yes |
 | 11  | `PngScene` | [Table Tennis](/sports/table-tennis/)            | Yes                    |
-| 12  | `JskScene` | [Wakeboarding](/sports/wakeboarding/) (shares Power Cruising's directory) | Playable |
-| 13  | `PlnScene` | [Air Sports: Island Flyover](/sports/air-sports/island-flyover) | New; felt good in a headset |
+| 12  | `JskScene` | [Wakeboarding](/sports/wakeboarding/) (shares Power Cruising's directory) | Yes |
+| 13  | `PlnScene` | [Air Sports: Island Flyover](/sports/air-sports/island-flyover) | Yes |
 | 14  | `GlfScene` | [Golf](/sports/golf/)                            | Yes                    |
 | 15  | `DglScene` | [Frisbee Golf](/sports/frisbee/golf)             | Yes                    |
-| 16  | `BicScene` | [Cycling](/sports/cycling/) | New; felt good in a headset |
-| 17  | `OmkScene` | [Air Sports: Skydiving](/sports/air-sports/skydiving) (the opening is skipped) | Playable, parked; can cause strong nausea |
+| 16  | `BicScene` | [Cycling](/sports/cycling/) | Yes |
+| 17  | `OmkScene` | [Air Sports: Skydiving](/sports/air-sports/skydiving) (the opening is skipped) | Yes, rough |
 
 The table lives at `0x80665AF0` (28 entries of 28 bytes); IDs 18–27 are debug and test scenes. The
 construct-by-ID switch is `0x8022E6B0`, through the jump table at `0x806B8900`.

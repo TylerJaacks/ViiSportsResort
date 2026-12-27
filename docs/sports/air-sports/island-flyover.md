@@ -4,7 +4,7 @@
 
 You fly a plane around Wuhu Island. Hold the right controller like a paper plane and point it where you want to go.
 
-**State:** new. Tried three times in a headset; the third flight felt good.
+**State:** new. It can cause strong nausea.
 
 ## Changes from vanilla
 
@@ -27,7 +27,7 @@ You fly a plane around Wuhu Island. Hold the right controller like a paper plane
 ## Known limits
 
 - The view banks and pitches with the plane. That can cause strong nausea.
-- After pressing the trigger twice in a test, the plane sank level to the water and carried on there. The parachute was not seen.
+- Bailing out may only let the plane sink level to the water, without a parachute.
 - The plane stays on the water until you point the controller up.
 - The tips on the screen still describe the Wii Remote.
 

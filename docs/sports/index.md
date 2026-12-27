@@ -1,29 +1,38 @@
 # Status of every sport
 
 ::: danger Written entirely by AI
-"Played" means meponder tried it in a headset.
+The states below come from headset play by meponder, the one person who directs and tests this project.
 :::
 
-| Sport                                                                | Modes worked on                                                                                    | State                                                |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [Swordplay](./swordplay/)                                            | [Duel](./swordplay/duel), [Speed Slice](./swordplay/speed-slice), [Showdown](./swordplay/showdown) | Played and signed off                                |
-| [Golf](./golf/)                                                      | Golf                                                                                               | Played and signed off                                |
-| [Table Tennis](./table-tennis/)                                      | [Match](./table-tennis/match), [Return Challenge](./table-tennis/return-challenge)                 | Playable; a shadow glitch is open                    |
-| [Frisbee](./frisbee/)                                                | [Frisbee Dog](./frisbee/dog), [Frisbee Golf](./frisbee/golf)                                       | Playable, still being tuned                          |
-| [Basketball](./basketball/)                                          | [3-Point Contest](./basketball/three-point-contest), [Pickup Game](./basketball/pickup-game)       | Playable                                             |
-| [Bowling](./bowling/)                                                | [10-Pin](./bowling/10-pin), [100-Pin](./bowling/100-pin)                                           | Playable                                             |
-| [Archery](./archery/) | Archery | Playable; good in the last headset run |
-| [Wakeboarding](./wakeboarding/) | Wakeboarding | Playable |
-| [Power Cruising](./power-cruising/) | Power Cruising | New; felt good in a headset |
-| [Canoeing](./canoeing/) | Speed Challenge | New; five headset rides, feels good; one of them stuttered |
-| [Cycling](./cycling/) | Road Race | New; felt good in a headset |
-| [Air Sports](./air-sports/) | [Skydiving](./air-sports/skydiving), [Island Flyover](./air-sports/island-flyover) | Skydiving: playable, parked; can cause strong nausea. Island Flyover: new; felt good in a headset |
+All twelve sports can be played in first person with your tracked hands.
+
+| State | Meaning |
+| --- | --- |
+| **Good** | Played a lot in a headset and tuned until it felt right |
+| **New** | Added shortly before the beta. Feels good, but has had less play time |
+| **Playable** | Works from start to finish, with known problems or tuning still to come |
+| **Rough** | Works, but is hard to recommend |
+
+| Sport | Modes in first person | State | Good to know |
+| --- | --- | --- | --- |
+| [Swordplay](./swordplay/) | [Duel](./swordplay/duel), [Speed Slice](./swordplay/speed-slice), [Showdown](./swordplay/showdown) | Good | Showdown's frame pacing is uneven |
+| [Golf](./golf/) | Golf | Good | |
+| [Table Tennis](./table-tennis/) | [Match](./table-tennis/match), [Return Challenge](./table-tennis/return-challenge) | Good | A shadow on the ground can flicker |
+| [Archery](./archery/) | Archery | Good | The bow is always in the left hand |
+| [Bowling](./bowling/) | [10-Pin](./bowling/10-pin), [100-Pin](./bowling/100-pin) | 10-Pin: Good. 100-Pin: Playable | Spin Control is not adapted |
+| [Frisbee](./frisbee/) | [Frisbee Dog](./frisbee/dog), [Frisbee Golf](./frisbee/golf) | Playable | Still being tuned |
+| [Basketball](./basketball/) | [3-Point Contest](./basketball/three-point-contest), [Pickup Game](./basketball/pickup-game) | Playable | **Pickup Game can cause strong nausea** |
+| [Wakeboarding](./wakeboarding/) | Wakeboarding | New | |
+| [Power Cruising](./power-cruising/) | Power Cruising | New | |
+| [Canoeing](./canoeing/) | Speed Challenge | New | Stuttered badly in one session; the cause is not known |
+| [Cycling](./cycling/) | Road Race | New | |
+| [Air Sports](./air-sports/) | [Skydiving](./air-sports/skydiving), [Island Flyover](./air-sports/island-flyover) | Skydiving: Rough. Island Flyover: New | **Both can cause strong nausea.** Dogfight is not adapted |
 
 The [menus](./menus) are also in 3D.
 
 ## Opinionated changes for all sports
 
-Design choices for comfort and playability that move away from vanilla. They are not bug fixes. "Toggle
-candidate" marks what would make sense as a setting one day.
+Design choices for comfort and playability that move away from the original ("vanilla"). They are not bug fixes, and they are always
+on in VR. "Toggle candidate" marks what could become a setting.
 
 <!--@include: ./_opinionated.md-->

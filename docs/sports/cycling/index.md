@@ -4,7 +4,7 @@
 
 You sit on the bike and pedal by moving your hands up and down in turn, as with the Wii Remote and Nunchuk.
 
-**State:** new. Tried three times in a headset; the third ride felt good.
+**State:** new.
 
 ## Changes from vanilla
 
@@ -26,7 +26,7 @@ You sit on the bike and pedal by moving your hands up and down in turn, as with 
 
 ## Known limits
 
-- How far the hands must move and how sharply leaning steers are first guesses.
+- How far the hands must move and how sharply leaning steers may still be tuned.
 - Wheelies and side shakes cannot be done in first person.
 - The tips on the screen still describe the Wii Remote.
 

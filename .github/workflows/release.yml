@@ -127,6 +127,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: docs/about
+
       - uses: actions/download-artifact@v8
         with:
           name: ViiSportsBuilder-win-x64
@@ -139,7 +143,8 @@ jobs:
           {
             echo "This project is written entirely by AI, and no human has reviewed the code. Back up anything you care about."
             echo
-            echo "Unpack the zip, start \`ViiSportsBuilder.exe\` and build the game from your own disc. No game files are included; see \`README.txt\` for what you need."
+            # The section of this version in the release notes.
+            awk -v version="${GITHUB_REF_NAME#v}" '/^## / { on = $2 == version; found += on; next } on; END { exit !found }' docs/about/changelog.md
             echo
             echo "SHA-256:"
             echo '```'
@@ -147,4 +152,4 @@ jobs:
             echo '```'
           } > notes.md
           gh release create "$GITHUB_REF_NAME" ViiSportsBuilder-* --draft --verify-tag \
-            --title "ViiSports Builder ${GITHUB_REF_NAME#v}" --notes-file notes.md
+            --title "ViiSports Resort ${GITHUB_REF_NAME#v} (public beta)" --notes-file notes.md
