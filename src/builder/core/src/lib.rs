@@ -16,6 +16,7 @@ pub mod saves;
 pub mod settings;
 pub mod stage;
 pub mod tools;
+pub mod updates;
 pub mod us_text;
 pub mod workspace;
 

@@ -7,6 +7,9 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 
+/// In the game folder: the version it was built from.
+pub const VERSION_FILE: &str = "game-version.txt";
+
 /// What starts a Windows program here: nothing on Windows, Wine elsewhere.
 pub fn wine() -> Option<PathBuf> {
     std::env::var_os("VIISPORTS_WINE").map(PathBuf::from).or_else(|| find_on_path("wine"))
@@ -32,6 +35,12 @@ pub fn game_command(ws: &Workspace) -> Result<Command> {
 
 pub fn is_built(ws: &Workspace) -> bool {
     ws.game_exe().is_file()
+}
+
+/// The version the game was built from, if it is not this builder's.
+pub fn other_version(ws: &Workspace) -> Option<String> {
+    let version = fs::read_to_string(ws.game_out().join(VERSION_FILE)).ok()?.trim().to_owned();
+    (is_built(ws) && version != env!("CARGO_PKG_VERSION")).then_some(version)
 }
 
 /// What stops the game from starting, if anything.

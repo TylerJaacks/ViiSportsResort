@@ -71,7 +71,8 @@ pub fn stage(ws: &Workspace, log: Log, cancel: &Cancel) -> Result<()> {
         }
     }
     stage_disc(&ws.extracted(), &out.join("disc"), log, cancel)?;
-    use_staged_disc(&ws.config_path(), &ws.extracted(), log)
+    use_staged_disc(&ws.config_path(), &ws.extracted(), log)?;
+    Ok(fs::write(out.join(launcher::VERSION_FILE), concat!(env!("CARGO_PKG_VERSION"), "\n"))?)
 }
 
 /// Hard links take no extra space and become real files when the folder is copied elsewhere. A drive that cannot

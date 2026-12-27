@@ -5449,3 +5449,23 @@ User: "Do we have American text extractor built in?", then "Add it".
   disc are refused; `cargo test -p viisports-core`; the Build page in a browser with stand-in answers.
 - **Not checked:** a `.wbfs`; sending only the text to a real headset; the picker in the app's own window.
 - The hints in `VR_TEXT` are in both; a test compares them.
+
+## The builder updates itself (2026-12-26)
+
+User: "Add an update checker if the releases is newer than launcher", then "Can you do an auto updater".
+
+- **Check:** at the start, `releases/latest` of the GitHub API against the builder's version. The tag must be `vX.Y.Z`. No release (404), no internet
+  or another answer gives no notice.
+- **Install (`updates.rs`):** released Windows builders only. Needs the asset `ViiSportsBuilder-X.Y.Z-win-x64.zip` with GitHub's own `digest`
+  (SHA-256); without it the notice only links to the page. The download and GitHub's answer come over TLS; the zip is not signed.
+- **Swap:** everything at the top of the zip replaces the same name. What the old `kit` and `kit/tools` have and the new ones do not (`build`,
+  `disc`, `bin`, `portable-tools`) moves over. All moves are renames listed first in `update/moves.json`; without `update/done` they are
+  undone at once or at the next start. The replaced program is deleted by the new one.
+- **Compile times:** unchanged files keep their old time, so Ninja compiles only what changed. Another translator makes "Translate the game" and
+  "Prepare the code" run again.
+- **`game-version.txt`** in the game folder: the version it was built from, for the Play page.
+- **Open:** build tools that are already there are not downloaded again if a later release wants another version of them
+  (`missing_tools` only looks for the file).
+- **Checked:** `cargo test -p viisports-core`; the real app (debug build) in a scratch folder with a stand-in for GitHub
+  (`VIISPORTS_TEST_RELEASES`, debug builds only): replaced and running again after 3 s, kit data kept, `update` folder gone.
+- **Not checked:** a real release from GitHub (there is none yet), a full-size package, and compiling the game after an update.

@@ -33,11 +33,12 @@ async function refresh() {
   if (s.running) starting = false;
   const busy = s.running || starting;
   $("play-status").textContent = s.running ? "Running. Have fun!" : starting ? "Starting…"
-    : s.building ? "The builder is working on it." : s.problem ?? s.lastExit ?? "Ready when you are.";
+    : s.building ? "The builder is working on it." : s.problem ?? s.lastExit
+    ?? (s.otherVersion ? `Ready, but the game is still version ${s.otherVersion}. Build it again to update it.` : "Ready when you are.");
   $("play").disabled = busy || s.building || s.problem !== null;
   $("play").querySelector("span").textContent = s.running ? "Playing" : "Play";
   const fix = $("play-fix");
-  fix.hidden = busy || (s.problem === null && !s.building);
+  fix.hidden = busy || (s.problem === null && !s.building && !s.otherVersion);
   fix.textContent = s.building ? "See progress" : s.needsMii ? "Make your Mii" : s.built ? "Open the Build page" : "Build your game";
   fixPage = s.needsMii && !s.building ? "miis" : "build";
   // The game writes the same file, so it is only changed while the game is closed.

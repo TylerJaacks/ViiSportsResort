@@ -21,6 +21,7 @@ use viisports_core::miis::{self, MiiList, Miis};
 use viisports_core::pipeline::{self, BuildOptions, Pipeline, Requirement, Step};
 use viisports_core::process::{Cancel, Cancelled};
 use viisports_core::saves::{Backup, Saves, Side};
+use viisports_core::updates::{self, Release, Source};
 use viisports_core::{editor, launcher, process, quest, settings, workspace, Workspace};
 
 #[derive(Default)]
@@ -30,6 +31,8 @@ struct App {
     job: Mutex<Option<Cancel>>,
     game: Mutex<Option<Child>>,
     last_exit: Mutex<Option<String>>,
+    /// The newer release that was found.
+    release: Mutex<Option<Release>>,
 }
 
 /// Errors reach the page as text, with their causes.
@@ -91,6 +94,57 @@ fn start(app: State<App>) -> Start {
     }
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct NewRelease {
+    version: String,
+    /// Otherwise the page only links to it.
+    can_install: bool,
+}
+
+/// The release that is newer than this builder, if there is one.
+#[tauri::command(async)]
+fn new_release(app: State<App>) -> Result<Option<NewRelease>> {
+    #[allow(unused_mut)]
+    let mut source = Source::github();
+    #[cfg(debug_assertions)] // to try an update without a real release
+    if let Ok(url) = std::env::var("VIISPORTS_TEST_RELEASES") {
+        source = Source { latest: format!("{url}/latest"), releases: format!("{url}/releases") };
+    }
+    let release = source.newer(env!("CARGO_PKG_VERSION"))?;
+    let can_replace = app.ws().is_ok_and(|ws| updates::home(&ws).is_some());
+    let found = release.as_ref().map(|r| NewRelease { version: r.version.clone(), can_install: can_replace && r.package.is_some() });
+    *app.release.lock().unwrap() = release;
+    Ok(found)
+}
+
+fn found_release(app: &App) -> Result<Release> {
+    app.release.lock().unwrap().clone().ok_or_else(|| anyhow::anyhow!("No newer version was found.").into())
+}
+
+/// Opens the release's page in the browser.
+#[tauri::command(async)]
+fn open_release(handle: AppHandle, app: State<App>) -> Result<()> {
+    Ok(handle.opener().open_url(found_release(&app)?.page, None::<&str>)?)
+}
+
+/// Installs the newer release and starts it instead of this one.
+#[tauri::command(async)]
+fn update(handle: AppHandle, app: State<App>) -> Result<()> {
+    if process::game_running() {
+        return Err(anyhow::anyhow!("Close ViiSports first.").into());
+    }
+    let (ws, release) = (app.ws()?, found_release(&app)?);
+    // Not in the kit's logs: an open file would keep the kit from being moved.
+    run_job(handle.clone(), "update", std::env::temp_dir().join("viisports-builder-update.log"), move |log, _, cancel| {
+        let program = updates::install(&ws, &release, log, cancel)?;
+        process::command(&program).current_dir(program.parent().unwrap()).spawn()
+            .map_err(|e| anyhow::anyhow!("The new version is installed but could not be started ({e}). Start the builder again."))?;
+        handle.exit(0);
+        Ok(())
+    })
+}
+
 #[tauri::command(async)]
 fn choose_workspace(app: State<App>, folder: PathBuf) -> Result<()> {
     // The kit itself, or the folder it is in.
@@ -144,6 +198,8 @@ struct PlayStatus {
     problem: Option<String>,
     /// The only thing missing is a Mii of the player's own.
     needs_mii: bool,
+    /// The version the game was built from, if that is not this one.
+    other_version: Option<String>,
     last_exit: Option<String>,
     has_log: bool,
     /// Every setting the page shows, or none before the game has made its settings file.
@@ -169,6 +225,7 @@ fn play_status(app: State<App>) -> Result<PlayStatus> {
         building: app.busy(),
         problem: launcher::problem(&ws),
         needs_mii: launcher::setup_problem(&ws).is_none() && launcher::needs_mii(&ws),
+        other_version: launcher::other_version(&ws),
         last_exit: app.last_exit.lock().unwrap().clone(),
         has_log: launcher::newest_log(&ws).is_some(),
         settings: config.exists().then(|| settings::read(&config)),
@@ -437,6 +494,13 @@ fn save_transfer(app: State<App>, to_quest: bool) -> Result<()> {
 }
 
 fn find_workspace() -> Option<Workspace> {
+    // An update that was cut off is undone first, or there may be no kit to find.
+    if let Some(home) = std::env::current_exe().ok().and_then(|e| Some(e.parent()?.to_owned())) {
+        if let Err(error) = updates::undo(&home) {
+            eprintln!("The update could not be undone: {error:#}");
+        }
+        std::thread::spawn(move || updates::recover(&home));
+    }
     let beside = std::env::current_exe().ok().and_then(|e| Workspace::find(e.parent()?));
     beside.or_else(|| Workspace::find(&std::env::current_dir().ok()?))
 }
@@ -458,7 +522,7 @@ fn main() {
             editor_page::serve(context.app_handle().state::<App>().workspace.lock().unwrap().as_ref(), request.uri().path())
         })
         .invoke_handler(page_only(tauri::generate_handler![
-            start, choose_workspace, open, quit, play_status, play, set_option, set_game_folder, build_plan, add_fonts, build_start, job_cancel,
+            start, new_release, open_release, update, choose_workspace, open, quit, play_status, play, set_option, set_game_folder, build_plan, add_fonts, build_start, job_cancel,
             mii_list, mii_check, mii_save, mii_quick, mii_delete, mii_import, mii_export,
             editor_status, editor_resource, editor_setup, editor_error,
             save_side, headset, save_backups, save_back_up, save_restore, save_transfer

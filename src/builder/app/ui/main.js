@@ -1,4 +1,4 @@
-import { $, ask, guarded, invoke, listen, onClick, pickFiles } from "./common.js";
+import { $, ask, guarded, invoke, listen, onClick, pickFiles, toast } from "./common.js";
 import * as build from "./build.js";
 import * as miis from "./miis.js";
 import * as play from "./play.js";
@@ -38,4 +38,47 @@ listen("close-requested", async () => {
   if ($("dialog").open) return;
   if (await ask("Stop and close?", "The builder is still working. Finished steps are kept.", "Stop and close", "Keep going")) await invoke("quit");
 });
-guarded(begin);
+
+// ---- updates ---------------------------------------------------------------
+
+let release = null;
+
+function notice(detail, busy = false) {
+  $("update").querySelector("strong").textContent = `Version ${release.version} is out`;
+  $("update").querySelector("small").textContent = detail;
+  $("update").disabled = busy;
+  $("update").hidden = false;
+}
+
+const idle = () => notice(release.canInstall ? "Update" : "Get it on GitHub");
+
+/** Without internet, or when GitHub does not answer, there is simply no notice. */
+async function lookForUpdate() {
+  release = await invoke("new_release").catch(() => null);
+  if (release) idle();
+}
+
+onClick("update", async () => {
+  if (!release.canInstall) return invoke("open_release");
+  if (!(await ask(`Update to version ${release.version}?`, "The builder downloads it, replaces itself and starts again. " +
+      "Your game, saves, Miis and backups stay. Afterwards, build the game again to update that too.", "Update", "Not now"))) return;
+  notice("Starting…", true);
+  try {
+    await invoke("update");
+  } catch (error) {
+    idle();
+    throw error;
+  }
+});
+listen("update", (e) => {
+  if (e.type === "log") {
+    const percent = e.lines.findLast((l) => l.startsWith("  "));
+    notice(percent ? `Downloading, ${percent.trim()}` : e.lines.at(-1), true);
+    if (e.lines.some((l) => l.startsWith("Unpacking"))) notice(e.lines.at(-1), true);
+  } else if (e.type === "done" && (e.error || e.cancelled)) {
+    idle();
+    if (e.error) toast(e.error, true);
+  }
+});
+
+guarded(begin).then(lookForUpdate);

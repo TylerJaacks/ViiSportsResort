@@ -153,7 +153,7 @@ pub fn install(ws: &Workspace, tools: Vec<BuildTool>, log: Log, cancel: &Cancel)
     Ok(())
 }
 
-fn agent() -> ureq::Agent {
+pub(crate) fn agent() -> ureq::Agent {
     let tls = TlsConfig::builder().provider(TlsProvider::NativeTls).root_certs(RootCerts::PlatformVerifier).build();
     ureq::Agent::config_builder()
         .tls_config(tls)

@@ -43,6 +43,9 @@ nav { display: flex; flex-direction: column; gap: 4px; padding: 18px 12px 14px; 
 nav > button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: none; text-align: left; }
 nav > button[aria-current] { background: var(--sea); color: var(--on-sea); }
 #nav-building { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: var(--sun); animation: pulse 1.4s ease-in-out infinite; }
+nav > #update { display: grid; gap: 0; margin: auto 0 10px; white-space: normal; background: var(--fill); }
+#update:not([hidden]) + .about { margin-top: 0; }
+#update:disabled { opacity: 1; }
 .about { margin-top: auto; padding: 0 6px; font-size: 12px; line-height: 1.4; color: var(--soft); }
 .about span { display: block; font-weight: 600; }
 
