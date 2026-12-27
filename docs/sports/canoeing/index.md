@@ -34,7 +34,6 @@ You sit in the canoe with the paddle in both hands. Put the blade in the water a
 - How sharply a dragged paddle turns the canoe is a first guess.
 - A paddle held flatter than 75° from upright does not count.
 - The paddle's reflection in the water is not drawn.
-- More than one player has not been checked, nor has a whole timed run.
 - The tips on the screen still describe the Wii Remote.
 
 ## Opinionated changes

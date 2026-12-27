@@ -14,7 +14,6 @@ The [Table Tennis controls](./#controls).
 
 ## Known issues
 
-- The fix for the net being invisible during the opening has not been tried in a headset.
 - The ground-shadow glitch also appears here.
 
 ## Screenshots

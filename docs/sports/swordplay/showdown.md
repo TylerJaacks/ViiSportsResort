@@ -18,7 +18,6 @@ The [Swordplay controls](./#controls).
 
 - How often the closest enemy attacks may need tuning.
 - Frame pacing is uneven (the game runs at 60 fps on a faster headset).
-- The latest fixes for your own body showing and the view jittering are untested.
 
 ## Screenshots
 

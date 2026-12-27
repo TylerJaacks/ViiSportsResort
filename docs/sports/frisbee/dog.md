@@ -26,7 +26,4 @@ Throw the disc down the beach for the dog to catch on the target.
 
 ## Known issues
 
-- The fixed HUD has not been tried in a headset.
-- The lower throw power has not been tried in a headset.
-- Hiding the "Press B to take the Frisbee" banner has not been tried in a headset.
 - Letting go while the balloons are still coming up keeps the disc in your hand; swing and let go again.

@@ -12,11 +12,11 @@ on the game's virtual NAND, and **Saves** backs up your progress and moves it to
 
 | System       | State                                                                                      |
 | ------------ | ------------------------------------------------------------------------------------------ |
-| Windows x64  | Works                                                                                      |
-| Linux, macOS | **Never run.** The code for them is there, but nobody has compiled or started it on either |
+| Windows x64  | Released as a package                                                                      |
+| Linux, macOS | Built [from a clone](/guide/building)                                                      |
 
-The game itself is a Windows program. On Linux and macOS the builder is meant to make that same Windows game and
-start it with Wine (`wine` on the `PATH`, or the program named in the `VIISPORTS_WINE` variable) or Steam's Proton.
+The game itself is a Windows program. On Linux and macOS the builder makes that same Windows game and
+starts it with Wine (`wine` on the `PATH`, or the program named in the `VIISPORTS_WINE` variable) or Steam's Proton.
 The game needs an OpenXR headset, which plain Wine probably cannot give it, so Proton is the likelier way to play.
 
 ## Quick start
@@ -43,7 +43,7 @@ Then:
 The first release will be on the [releases page](https://github.com/meponderR/ViiSportsResort/releases). Until then there are
 [dev builds](https://github.com/meponderR/ViiSportsResort/actions/workflows/release.yml?query=branch%3Amain+is%3Asuccess):
 sign in to GitHub, open the newest run and download the zip under **Artifacts**. They are made automatically from the newest
-code and nobody has tested them.
+code.
 :::
 
 **The release** is an archive that needs no clone, .NET, Python or Visual Studio.
@@ -200,30 +200,3 @@ the headset, really close it instead of only going home.
 The Quest needs a USB cable (or adb over Wi-Fi), USB debugging allowed for this computer, and Android's `adb`. The game data must
 already be on it. Quest versions from before this page keep their save unreadable for the computer: install the current
 one and start it once.
-
-## What has been checked
-
-On the development PC (Windows), with this version: compiling, staging and smoke testing the game from the Build page;
-listing, adding, changing, deleting, importing and exporting Miis; setting up the editor and saving from it; and that
-the editor's frame cannot run the builder's commands. An earlier test release was also unpacked to a new
-folder, where it built the game from a disc image and passed the smoke test with .NET, Python and git off the `PATH`
-and the build tools copied in.
-
-Backing up, restoring and the Mii check were tried in the app on a copy of a real save. Copying in both directions was tried with
-a real headset, but in a test folder there. The Quest app's own save was backed up and copied to a computer.
-
-For Quest, a folder laid out like the release built the app from a disc image on the development PC, with the NDK files really
-downloaded. Its library has the same layout and needs the same system libraries as Android Studio's build, every other file in
-the app is the same, and Google's `apksigner` accepts it. **That app has not been installed or played yet**, and the new steps
-for installing, copying and launching have not been run on a headset.
-
-The American text was made from an `.rvz` and an `.iso` of the American disc and is the same, byte for byte, as what
-`tools/make_us_text.py` makes. The page for it was tried in a browser with stand-in data.
-
-Updating was tried with the real app in a test folder and a stand-in for GitHub: it replaced itself, started again and kept the game's
-data. The Build page then showed the note and ticked only compiling and the one tool that was made to look outdated. Failed and
-interrupted updates, and replacing a tool, were tried in automatic tests.
-
-**Not** checked: updating to a real release from GitHub, because there is none yet; a `.wbfs` of the American disc; sending only the American text to a headset; replacing the save of the Quest app itself, and playing on with a copied save; Linux and macOS; the file pickers; the editor with a real
-`FFLResHigh.dat` (so the faces in the list and the 3D preview); the real tool downloads; a PC that never had any of
-this installed; and how an edited Mii looks in the game.

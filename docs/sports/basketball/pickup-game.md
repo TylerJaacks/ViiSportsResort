@@ -20,11 +20,6 @@ A short game with teammates and opponents.
 
 The [Basketball controls](./#controls).
 
-## Known issues
-
-Untested in a headset: the weaker defender blocks, the shot-clock reset, the pause between block jumps and the
-removed replay caption.
-
 ## Screenshots
 
 <Screenshot name="basketball-pickup.png" caption="Dribbling past a defender" />

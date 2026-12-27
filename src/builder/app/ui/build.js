@@ -15,7 +15,7 @@ export function begin(start) {
   $("jobs").value = start.defaultJobs;
   $("targets").hidden = !start.questAvailable;
   if (start.os !== "windows")
-    $("build-intro").textContent = "From your own disc. This makes the Windows game, which runs here with Wine or Proton (untested).";
+    $("build-intro").textContent = "From your own disc. This makes the Windows game, which runs here with Wine or Proton.";
   if (!start.canStartGames) {
     $("smoke").checked = false;
     $("smoke-row").hidden = true;

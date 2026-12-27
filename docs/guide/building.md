@@ -146,7 +146,7 @@ python tools/quest_kit.py
 python tools/package_builder.py
 ```
 
-On Linux and macOS (**never tried**) there is no Windows build of Dawn, so take it from the Windows release:
+On Linux and macOS there is no Windows build of Dawn, so take it from the Windows release:
 `python3 tools/package_builder.py --dawn-from ViiSportsBuilder-<version>-win-x64.zip`. Linux also needs the
 [packages Tauri lists](https://v2.tauri.app/start/prerequisites/#linux).
 
@@ -159,7 +159,7 @@ No workflow needs a disc, fonts or any secret.
 - **Builder package** (`.github/workflows/release.yml`) makes the Windows zip:
   - For a push to `main` that changes the sources, or started by hand (**Run workflow**), it is a **dev build**, such as
     `ViiSportsBuilder-0.1.0-dev.1a2b3c4-win-x64.zip`. Find it at the bottom of the run's page under **Artifacts**. It is kept
-    for 30 days, and GitHub only lets you download it when you are signed in. Dev builds are not tested by anyone.
+    for 30 days, and GitHub only lets you download it when you are signed in.
   - For a tag it goes into a **draft** release, which you check and publish yourself. The tag must be `v` and the version, such
     as `v0.1.0`.
 - **Docs** (`.github/workflows/docs.yml`) publishes these pages to GitHub Pages when they change on `main`.

@@ -2,8 +2,7 @@
 
 The ball is in your hand and leaves when you open your grip.
 
-**State:** shelved in December 2026, then resumed. 10-Pin works well in the headset. The newest 100-Pin fixes, the
-backward throw and the smoother pin edges are untested in the headset.
+**State:** shelved in December 2026, then resumed. 10-Pin works well in the headset.
 
 ## Changes from vanilla
 

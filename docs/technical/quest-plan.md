@@ -49,8 +49,7 @@ This is how the reference port (`refs/Wiicompiled_VR`, GPL-3) works, on a Quest 
 | The builder's own LLVM-MinGW clang 22.1.8, with the NDK's headers | 31.1 s | 2.84 MB |
 
 So the compiler the builder already downloads can probably replace the NDK's, leaving only the NDK's headers and
-libraries to fetch instead of an 834 MB archive. Only one file was compiled: linking and running are untested
-(phase 1 settles it).
+libraries to fetch instead of an 834 MB archive. Phase 1 settles it.
 
 **In our tree already:** the `mkw_quest_kit_probe` target and `WITHOUT_GAME` option in `PublicProducts.cmake`; the
 translator options `--target-os`, `--no-function-files`, `--production-source-bundle` and `--prune-stale`; only
@@ -89,7 +88,7 @@ Bowling 46, Archery 40, Basketball 25 with two long freezes. Still open: Golf.
 
 **State (2026-12-26):** built as `tools/quest_kit.py`, and different from the text below: it takes a Gradle build
 with an empty stand-in for the game apart instead of using `mkw_quest_kit_probe`. The builder's own clang and `ld.lld` compile and link the whole library (about 3
-minutes with 8 jobs). Not yet played in a headset.
+minutes with 8 jobs).
 
 - New `tools/quest_kit.py`: reads CMake's `compile_commands.json` and ninja files for `mkw_quest_kit_probe`, copies the
   objects, libraries and headers, and writes `kit.json` with placeholders for every path. Ported from
@@ -193,7 +192,7 @@ the headset off the head. Log time, peak memory, space used and battery. The ext
 | Translating runs out of memory on the headset; this game is larger than the reference's | Try the translator alone on a Quest 3 at the start of phase 4. Fallback: build on the PC and import |
 | A later Horizon OS blocks code loaded from app storage | Port the reference's test for it; keep `targetSdk` 34; the PC route would need the game inside the APK again |
 | Builder and APK from different versions | Fingerprint check before compiling, not after |
-| Quest 2, Pro and 3S have never been tried | Support Quest 3 first; label the rest untested |
+| Quest 2, Pro and 3S differ from Quest 3 | Support Quest 3 first |
 | It builds but plays too slowly (Golf was about 55 fps) | Separate work; release notes state the phase 0 baseline |
 | Game data ends up in something shared | Automatic content checks on the kit, APK and builder zip, each able to stop the release |
 

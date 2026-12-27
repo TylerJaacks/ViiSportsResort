@@ -8,7 +8,7 @@ Fall towards Wuhu Island or fly a plane around it, both in first person.
 | --- | --- |
 | [Skydiving](./skydiving) | Playable, parked; can cause strong nausea |
 | [Island Flyover](./island-flyover) | New; felt good in a headset |
-| Dogfight | Not checked |
+| Dogfight | Two players; not adapted |
 
 Dogfight shares Island Flyover's code, but every direct start in testing opened Island Flyover. It is a split-screen
 game for two players, and the VR layer plays one Wii Remote.

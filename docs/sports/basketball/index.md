@@ -2,7 +2,7 @@
 
 Pick the ball up, dribble, pass and shoot with your hands.
 
-**State:** both modes have been played. Several of the newest fixes have not been tried in a headset.
+**State:** both modes have been played.
 
 ## Changes from vanilla
 

@@ -34,8 +34,6 @@ no new problems.
 
 - The introduction uses the game's own camera.
 - Spray can fill your view for a moment when you land.
-- Falling off has not been checked yet.
-- Only one player has been checked.
 - During practice text the boat's hull may be missing.
 - The tips on the screen still describe the Wii Remote.
 

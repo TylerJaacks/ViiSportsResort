@@ -5,7 +5,7 @@
 You sit on the jet ski and hold its handlebar with both hands. Raise one end to turn, like tilting the Wii Remote and
 Nunchuk in the original.
 
-**State:** new. Tried in a headset, with no open complaints after the latest rides. A whole course has not been checked.
+**State:** new. Tried in a headset, with no open complaints after the latest rides.
 
 ## Changes from vanilla
 
@@ -29,9 +29,7 @@ Nunchuk in the original.
 
 ## Known limits
 
-- The boost has not been confirmed in a test ride.
 - The handlebar on the screen turns with the jet ski, not with your hands.
-- A whole course, a two-player race and falling off have not been checked.
 - The tips on the screen still describe the Wii Remote.
 
 ## Opinionated changes

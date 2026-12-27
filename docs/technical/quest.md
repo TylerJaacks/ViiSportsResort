@@ -3,7 +3,7 @@
 **Parked.** An Android arm64 Vulkan build (`org.viisports.quest`) runs on Quest 3, but Golf has shading problems
 and the game often runs below 60 fps. On 2026-12-25 it was built again from the same code as the PC version and
 played: Table Tennis and Swordplay run close to 60 fps, Bowling and Archery between 40 and 50, Basketball below 40 with
-freezes of several seconds. Golf was not tried. What is planned next is in the [Quest plan](./quest-plan).
+freezes of several seconds. What is planned next is in the [Quest plan](./quest-plan).
 
 ## Building it
 

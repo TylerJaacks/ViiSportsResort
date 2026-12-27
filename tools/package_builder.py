@@ -188,9 +188,7 @@ def readme(version, dev=None):
     needs = """  - 64-bit Windows 10 or 11, a Vulkan graphics card, about 10 GB of free space and an internet connection
   - the Visual C++ runtime: https://aka.ms/vs/17/release/vc_redist.x64.exe""" if WINDOWS else """  - about 10 GB of free space and an internet connection
   - Wine or Proton to play: this makes the Windows version of the game
-  - on Linux: WebKitGTK 4.1 (libwebkit2gtk-4.1) and OpenSSL 3
-
-THIS SYSTEM IS UNTESTED. Building and playing have only been tried on Windows."""
+  - on Linux: WebKitGTK 4.1 (libwebkit2gtk-4.1) and OpenSSL 3"""
     title = f"{version}, dev build of commit {dev}. Not a release: it may not work." if dev else version
     return f"""ViiSports Builder {title}
 

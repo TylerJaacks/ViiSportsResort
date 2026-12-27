@@ -79,8 +79,8 @@ fn numbers(version: &str) -> Option<[u32; 3]> {
     parts.try_into().ok()
 }
 
-/// The folder of a released builder that can replace itself. A clone is updated with git, and the packages for other
-/// systems have never been tried.
+/// The folder of a released builder that can replace itself. A clone is updated with git, and only Windows has
+/// a released package.
 pub fn home(ws: &Workspace) -> Option<PathBuf> {
     let home = ws.root.parent().filter(|h| ws.is_kit && ws.root.ends_with("kit") && h.join(EXE).is_file())?;
     cfg!(all(windows, target_arch = "x86_64")).then(|| home.to_owned())

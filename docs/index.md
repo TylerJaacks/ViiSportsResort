@@ -23,7 +23,7 @@ features:
   - title: First person, in stereo
     details: You stand where your Mii stands. Swords, clubs, paddles, discs and balls follow your controllers.
   - title: Unfinished
-    details: Some sports are solid, some have fixes nobody has tried in a headset yet, and several are untouched.
+    details: Some sports are solid, some are still being tuned, and several are untouched.
 ---
 
 

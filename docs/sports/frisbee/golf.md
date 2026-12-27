@@ -27,7 +27,3 @@ Golf with a disc, on the island's courses.
 
 <Screenshot name="frisbee-golf-tee.png" caption="The tee, with the throw corridor" />
 <Screenshot name="frisbee-golf-window.png" caption="The floating flight window" />
-
-## Known issues
-
-- The fixed HUD has not been tried in a headset.

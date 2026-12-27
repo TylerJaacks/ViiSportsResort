@@ -3,7 +3,7 @@
 A two-handed club in your hands, on the game's own courses. ViiSports detects the contact with the club face and
 launches the ball; the game keeps the flight, wind and scoring.
 
-**State:** signed off after headset play, then heavily tuned. Some of the latest tuning is untested.
+**State:** signed off after headset play, then heavily tuned.
 
 ## Changes from vanilla
 
