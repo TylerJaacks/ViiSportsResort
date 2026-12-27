@@ -15,6 +15,10 @@ fn game_folder() -> String {
     format!("/sdcard/Android/data/{PACKAGE}/files/ViiSportsResort")
 }
 
+/// Where adb puts a file before it goes to its place. Pushing straight into the game's folder can fail with "remote
+/// fchown failed", because adb then wants to set the owner of a file on the shared storage.
+const LANDING: &str = "/data/local/tmp/viisports-transfer";
+
 fn nand() -> String {
     game_folder() + "/NAND"
 }
@@ -107,6 +111,17 @@ impl Headset {
         self.run(&["shell".into(), line.into()])
     }
 
+    /// Sends a file to LANDING, runs a command line that puts it in its place, and removes it from there again.
+    fn deliver(&self, from: &Path, place: &str, cancel: &Cancel) -> Result<String> {
+        let result = (|| {
+            let (code, output) = self.run_until(&["push".into(), from.into(), LANDING.into()], cancel)?;
+            ensure!(code == 0, "adb push failed: {output}");
+            self.shell_ok(place, cancel)
+        })();
+        let _ = self.shell(&format!("rm -f {LANDING}"));
+        result
+    }
+
     /// "Quest 3", for example.
     pub fn model(&self) -> Result<String> {
         self.shell_ok("getprop ro.product.model", &Cancel::default())
@@ -154,11 +169,11 @@ impl Headset {
             Missing::Nothing => log("The game data is already on the headset."),
             Missing::UsText => {
                 log("Copying the American text to the headset...");
-                self.send_folder(ws, &disc.join(US_TEXT), &format!("DATA/{US_TEXT}"), "", log, cancel)?;
+                self.send_folder(ws, &disc.join(US_TEXT), &format!("DATA/{US_TEXT}"), "", cancel)?;
             }
             Missing::All => {
                 log("Copying the game data to the headset (about 850 MB)...");
-                self.send_folder(ws, &disc, "DATA", "", log, cancel)?;
+                self.send_folder(ws, &disc, "DATA", "", cancel)?;
             }
         }
         let nand = ws.nand()?;
@@ -167,28 +182,27 @@ impl Headset {
         } else if nand.is_dir() {
             log("Copying the save and Miis of this computer...");
             // The game writes there, and what adb makes belongs to another user.
-            self.send_folder(ws, &nand, "NAND", "chmod -R a+rwX NAND.new && ", log, cancel)?;
+            self.send_folder(ws, &nand, "NAND", "chmod -R a+rwX NAND.new && ", cancel)?;
         }
+        // The old Config.toml may belong to another user, so it is replaced and not written to.
         // The settings changed in the game stay, until a new version of the builder brings other ones.
         let config = ws.at("tools/quest_config.toml");
         let hash = sha256(&fs::read(&config)?);
         if !self.shell(&format!("sha256sum {folder}/Config.default.toml"))?.1.starts_with(&hash) {
-            let (code, output) = self.run(&["push".into(), config.into(), format!("{folder}/Config.default.toml").into()])?;
-            ensure!(code == 0, "adb push failed: {output}");
+            self.deliver(&config, &format!("cat {LANDING} > {folder}/Config.default.toml"), cancel)?;
             log("New settings. The old ones stay on the headset as Config.old.toml.");
             self.shell_ok(&format!("cd {folder} && (test ! -f Config.toml || cp Config.toml Config.old.toml) && \
-                cp Config.default.toml Config.toml && chmod 666 Config.toml"), cancel)?;
+                cp Config.default.toml Config.new.toml && chmod 666 Config.new.toml && mv -f Config.new.toml Config.toml"), cancel)?;
         }
         Ok(())
     }
 
     /// Replaces a folder of the game. It goes as one tar file, because sending folders fails on the Quest 3, and only
     /// takes the place of the old one when all of it is there.
-    fn send_folder(&self, ws: &Workspace, from: &Path, name: &str, finish: &str, log: Log, cancel: &Cancel) -> Result<()> {
+    fn send_folder(&self, ws: &Workspace, from: &Path, name: &str, finish: &str, cancel: &Cancel) -> Result<()> {
         let local = ws.at("build/builder/quest").join(format!("{}.tar", name.replace('/', "-")));
         fs::create_dir_all(local.parent().unwrap())?;
         let folder = game_folder();
-        let tar = format!("{folder}/{name}.tar");
         let result = (|| {
             let mut out = tar::Builder::new(std::io::BufWriter::new(File::create(&local)?));
             out.mode(tar::HeaderMode::Deterministic);
@@ -197,14 +211,11 @@ impl Headset {
                 out.append_path_with_name(&file, workspace::slashes(file.strip_prefix(from)?))?;
             }
             out.into_inner()?.into_inner().map_err(|e| e.into_error())?;
-            let (code, output) = self.run_until(&["push".into(), local.clone().into(), tar.clone().into()], cancel)?;
-            ensure!(code == 0, "adb push failed: {output}");
-            log("Unpacking on the headset...");
-            self.shell_ok(&format!("cd {folder} && rm -rf {name}.new && mkdir {name}.new && tar -xf {name}.tar -C {name}.new && \
+            self.deliver(&local, &format!("cd {folder} && rm -rf {name}.new && mkdir {name}.new && tar -xf {LANDING} -C {name}.new && \
                 {finish}rm -rf {name} && mv {name}.new {name}"), cancel)
         })();
         let _ = fs::remove_file(&local);
-        let _ = self.shell(&format!("rm -rf {tar} {folder}/{name}.new"));
+        let _ = self.shell(&format!("rm -rf {folder}/{name}.tar {folder}/{name}.new"));
         result.map(|_| ())
     }
 
@@ -259,8 +270,7 @@ impl Headset {
             // The game must be able to write in folders and files that adb makes.
             let (code, output) = self.shell(&format!("test -d {folder} || (umask 0; mkdir -p {folder})"))?;
             ensure!(code == 0, "adb: {output}");
-            let (code, output) = self.run(&["push".into(), from.into(), new.clone().into()])?;
-            ensure!(code == 0, "adb push failed: {output}");
+            self.deliver(from, &format!("cat {LANDING} > {new}"), &Cancel::default())?;
             let (_, sum) = self.shell(&format!("chmod 666 {new}; sha256sum < {new}"))?;
             ensure!(sum.split_whitespace().next() == Some(sha256(&fs::read(from)?).as_str()),
                 "The copy on the headset is damaged; nothing was changed there.");

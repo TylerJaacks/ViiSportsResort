@@ -5497,3 +5497,13 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
   `Running as administrator: false` and the same encoder settings (Simple output mode), and the game ran at 90 Hz, `render_scale` 1.0 and
   antialiasing on, so none of the advice was in effect. Headset images again about 67 a second.
 - `docs/guide/recording.md` has the advice. **Not checked:** whether OBS as administrator or its other settings fix it here.
+
+## Quest: `remote fchown failed` when the builder copies the American text (2026-12-26)
+
+- **User's log:** the app installed, then `adb push` of the text's tar to `DATA/text_us.tar` in the app's folder failed with
+  `remote fchown failed: Operation not permitted`, after all bytes had arrived. `DATA` there belongs to `shell`, mode 777; the folder above
+  it, where earlier pushes worked, belongs to the app. Why adb's chown is refused in one and not the other was not found out.
+- **Fix:** `Headset::deliver` (`src/builder/core/src/quest.rs`) pushes every file to `/data/local/tmp/viisports-transfer`, puts it in its place
+  with a shell command (`tar -xf` or `cat >`) and deletes it there. Used for the disc, the text, the save and Miis, and the settings.
+- `Config.toml` on that headset belongs to root, mode 644, so overwriting it would have failed next: it is now replaced with `mv -f`.
+- Builder tests pass. **Not checked:** the new copy on a headset.

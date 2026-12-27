@@ -1,6 +1,6 @@
 //! Runs the builder's steps without its window, for testing a kit or a checkout from a terminal:
 //! cargo run --release --example build -- <kit or checkout> [disc image] [--us-disc=<image>] [--smoke-test] [--list]
-//! With --editor it only sets up the Mii editor.
+//! With --editor it only sets up the Mii editor, with --quest-data it only copies the game data to the headset.
 use viisports_core::pipeline::{BuildOptions, Pipeline};
 use viisports_core::{Cancel, Workspace};
 
@@ -9,6 +9,9 @@ fn main() -> anyhow::Result<()> {
     let ws = Workspace::new(paths.first().map_or(".", String::as_str))?;
     if flags.iter().any(|f| f == "--editor") {
         return viisports_core::editor::build(&ws, &|line| println!("{line}"), &Cancel::default());
+    }
+    if flags.iter().any(|f| f == "--quest-data") {
+        return viisports_core::quest::Headset::connect(&ws)?.send_data(&ws, &|line| println!("{line}"), &Cancel::default());
     }
     let options = BuildOptions {
         disc: paths.get(1).cloned().unwrap_or_default(),
