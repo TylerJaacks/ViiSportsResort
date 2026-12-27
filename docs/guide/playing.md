@@ -9,7 +9,7 @@ If you do not have the game yet, make it with the [desktop builder](/guide/build
 
 Start your OpenXR runtime (SteamVR, Meta Quest Link, ...), put the headset on and start
 `ViiSportsResort.exe`. The game only runs in VR: without a headset it shows a message and closes. Menus appear as a floating screen; sports put you in first person. The desktop window
-mirrors the left eye. The builder's [Play page](/guide/builder#play) can start it too.
+mirrors the left eye; to film it, see [Recording the game](/guide/recording). The builder's [Play page](/guide/builder#play) can start it too.
 
 ## Controls common to every sport
 

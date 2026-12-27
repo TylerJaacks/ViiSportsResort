@@ -5484,3 +5484,13 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
 - `docs/about/changelog.md`: `release.yml` puts the section of the tag's version in the draft release, and stops if there is none.
 - The beta must not be marked as a pre-release on GitHub: the builder asks for `releases/latest`, which leaves those out.
 - `.github/ISSUE_TEMPLATE/`: a form for problem reports. **Not checked:** the draft step of `release.yml` on GitHub; only its `awk` line was run here.
+
+## Desktop preview at about 3 fps in sports (2026-12-26)
+
+- **User:** "Why is the desktop preview such low framerate. like 3 fps"; "It is fine in menus but bad in sports".
+- Run base_1798337332, recorded with OBS (2560x1440, NVENC P5, look-ahead, multipass qres): OBS skipped 43089 of 48404 frames for encoding
+  lag (89%). Its log also says `D3D11 GPU priority setup failed (not admin?)`.
+- The game kept about 60 fps and about 60 worker cycles a second, each queueing one window image. Headset images went from 83-91 to 62-70 a
+  second at about the time the recording started. No `Presentation job took` or `Presenter fell behind` lines.
+- **Likely cause:** the graphics card is full in sports. Not measured, and how often Windows shows the window is not logged. No code changed.
+- `docs/guide/recording.md` has the advice. **Not checked:** whether OBS as administrator or its other settings fix it here.

@@ -35,6 +35,7 @@ export default defineConfig({
                     { text: "Quick start", link: "/guide/builder#quick-start" },
                     { text: "The desktop builder", link: "/guide/builder" },
                     { text: "Playing: setup and controls", link: "/guide/playing" },
+                    { text: "Recording the game", link: "/guide/recording" },
                     { text: "Manual building", link: "/guide/building" },
                     { text: "Release notes", link: "/about/changelog" },
                     { text: "Credits", link: "/about/credits" },
