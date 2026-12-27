@@ -33,6 +33,7 @@ struct PolicyState {
     MkwVRCameraObservation camera{};
     uint32_t available_bindings = MkwVRBindingNone;
     bool session_active = false;
+    bool startup_cover = false;  // the start-up screen is up; it is only drawn on the flat picture
     bool first_person_engaged = false;
     CameraMode camera_mode = CameraMode::FirstPerson;
     uint32_t race_serial = 0;

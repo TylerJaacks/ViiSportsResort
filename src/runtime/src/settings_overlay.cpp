@@ -310,9 +310,11 @@ std::atomic_uint64_t g_startupDismissFrame = 0;
 constexpr uint64_t kStrapTransitionCoverFrames = 60;
 std::atomic_bool g_bootShadersReady = false;
 bool g_bootShaderNotice = false;
-Clock::time_point g_bootShaderWaitStart{};
+uint32_t g_bootShaderFewestQueued = UINT32_MAX;
+Clock::time_point g_bootShaderLastProgress{};
 constexpr uint32_t kBootShaderNoticeThreshold = 100;
-constexpr auto kBootShaderWaitLimit = std::chrono::minutes(3);
+// However long a first start on the Quest compiles, only a queue that stopped shrinking ends the wait early.
+constexpr auto kBootShaderStallLimit = std::chrono::minutes(1);
 
 constexpr std::array<ResolutionItem, 8> kResolutions = {{
     {"Auto (window size)", 0.0f}, {"Native (1x)", 1.0f}, {"1.5x", 1.5f}, {"2x", 2.0f},
@@ -2127,7 +2129,12 @@ void DrawStartupScreen() {
             ImGui::TextUnformatted(line);
             nextY = ImGui::GetCursorPosY() + 4.0f;
         }
+#if defined(__ANDROID__)
+        const char* const kHint =
+            g_bootShaderNotice ? "The first start takes longer. The controllers work when this is done." : "";
+#else
         constexpr const char* kHint = "Press F10 to open settings";
+#endif
         ImGui::SetWindowFontScale(0.8f);
         const ImVec2 hintSize = ImGui::CalcTextSize(kHint);
         ImGui::SetCursorPos(ImVec2(std::max(0.0f, (viewport->Size.x - hintSize.x) * 0.5f), nextY));
@@ -2143,12 +2150,13 @@ void UpdateBootShaderState() {
         return;
     }
     const auto now = Clock::now();
-    if (g_bootShaderWaitStart == Clock::time_point{}) {
-        g_bootShaderWaitStart = now;
-    }
     const uint32_t queued = aurora_get_queued_pipeline_count();
+    if (queued < g_bootShaderFewestQueued) {
+        g_bootShaderFewestQueued = queued;
+        g_bootShaderLastProgress = now;
+    }
     g_bootShaderNotice |= queued > kBootShaderNoticeThreshold;
-    if (queued == 0 || now - g_bootShaderWaitStart > kBootShaderWaitLimit) {
+    if (queued == 0 || now - g_bootShaderLastProgress > kBootShaderStallLimit) {
         g_bootShadersReady.store(true, std::memory_order_release);
     }
 }
@@ -2644,7 +2652,9 @@ void InitializeRuntimeSettings() noexcept {
     g_startupDismissFrame.store(0, std::memory_order_relaxed);
     g_bootShadersReady.store(false, std::memory_order_relaxed);
     g_bootShaderNotice = false;
-    g_bootShaderWaitStart = {};
+    g_bootShaderFewestQueued = UINT32_MAX;
+    g_bootShaderLastProgress = {};
+    mkw::vr::MkwVRPolicySetStartupCover(true);
     PADBlockInput(false);
     InputBindings::SetInputBlocked(false);
 }
@@ -2778,6 +2788,7 @@ void Draw() noexcept {
     DrawExitPrompt();
     controller_mapping_wizard::Draw();
     ApplyInputBlockState();
+    mkw::vr::MkwVRPolicySetStartupCover(StartupScreenVisible());
     DrawStartupScreen();
     DrawVrSettingsPanel();
 }

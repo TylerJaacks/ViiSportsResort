@@ -30,7 +30,8 @@ then the APK, installed and with the game data copied:
 powershell -ExecutionPolicy Bypass -File tools\quest_build.ps1 -Install -PushData
 ```
 
-Afterwards start **ViiSports Resort** from the headset's *Unknown sources*. Later builds only need `-Install`. The APK is
+Afterwards start **ViiSports Resort** from the headset's *Unknown sources*. Later builds only need `-Install`. The first start after an install compiles the shaders
+and counts them down on the screen in front of you; the controllers work when it is done. The APK is
 `src/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 `-PushData` copies your extracted disc and save data to your headset. It is a personal sideload build; an APK

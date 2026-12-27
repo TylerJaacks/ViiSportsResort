@@ -161,6 +161,8 @@ void MkwVRPolicySetFirstPersonUnitsPerMeter(float units_per_meter) noexcept;
 // Flat Screen mode, live from the F10 menu. Unlike the scale above this changes
 // which content is safe to present, so it advances the safety generation.
 void MkwVRPolicySetImmersiveRaces(bool enabled) noexcept;
+// While the start-up screen is up the headset shows the flat picture, which is the only one it is drawn on.
+void MkwVRPolicySetStartupCover(bool visible) noexcept;
 MkwVRPolicySnapshot MkwVRPolicyGetSnapshot() noexcept;
 // A race scene began (RaceScene::OnEnter): advances the snapshot's race_serial.
 void MkwVRPolicyNoteRaceEntered() noexcept;

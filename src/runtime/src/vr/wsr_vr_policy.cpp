@@ -122,7 +122,7 @@ VRPresentationMode SelectPresentation(const PolicyState& state) noexcept {
 
     if ((state.available_bindings & kMkwVRRequiredImmersiveBindings) !=
             kMkwVRRequiredImmersiveBindings ||
-        !state.config.immersive_races ||
+        !state.config.immersive_races || state.startup_cover ||
         !IsSceneImmersiveAllowed(g_wsrSceneId.load(std::memory_order_acquire)) ||
         state.scene.mode != VRSceneMode::Race ||
         (state.scene.local_player_count < 1 || state.scene.local_player_count > 4) ||
@@ -143,7 +143,7 @@ VRPresentationMode SelectStablePresentation(const PolicyState& state) noexcept {
 
     if ((state.available_bindings & kMkwVRRequiredImmersiveBindings) !=
             kMkwVRRequiredImmersiveBindings ||
-        !state.config.immersive_races ||
+        !state.config.immersive_races || state.startup_cover ||
         !IsSceneImmersiveAllowed(g_wsrSceneId.load(std::memory_order_acquire)) ||
         state.scene.mode != VRSceneMode::Race ||
         (state.scene.local_player_count < 1 || state.scene.local_player_count > 4) ||
@@ -419,6 +419,13 @@ void MkwVRPolicySetFirstPersonUnitsPerMeter(float units_per_meter) noexcept {
 void MkwVRPolicySetImmersiveRaces(bool enabled) noexcept {
     std::lock_guard<std::mutex> lock(g_policy_mutex);
     ApplyPolicyMutation([&] { g_policy.config.immersive_races = enabled; });
+}
+
+void MkwVRPolicySetStartupCover(bool visible) noexcept {
+    std::lock_guard<std::mutex> lock(g_policy_mutex);
+    if (g_policy.startup_cover != visible) {
+        ApplyPolicyMutation([&] { g_policy.startup_cover = visible; });
+    }
 }
 
 MkwVRPolicySnapshot MkwVRPolicyGetSnapshot() noexcept {

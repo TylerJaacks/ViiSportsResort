@@ -5528,3 +5528,14 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
   headset images a second, the game mostly at 60. Which of the two changes did it was not separated. The file was HEVC at only 2500 kbit/s
   ("Same as stream"), and Premiere Pro refused the MKV; both are now in `docs/guide/recording.md`.
 - **Not checked:** how the steadying looks with real head movement (it was off).
+
+## Quest: dead controllers and a title scene before the shaders are done (2026-12-26)
+
+- **User:** "Quest build controls do not seem to work. Also, it seems to launch before shader compilation finishes."
+- Runs base_1798346918 (34 s) and base_1798346974 (14 s), the first two after a new app was installed: no `Pipeline prewarm finished` and no
+  `OpenXR 6DoF Touch Controllers active`. In base_1798275401 those are neighbouring lines, 7.6 s after the start, from a full Dawn cache.
+- **Cause, of both:** input is blocked while `StartupScreenVisible()`, which waits for the shaders, but that screen is an ImGui window on the
+  flat picture. The title scene (2) is immersive, so the headset showed it with dead controllers and no message. A warm start hides this.
+- **Fix:** `MkwVRPolicySetStartupCover`: no immersive picture while the start-up screen is up, so the headset shows "Compiling shaders, please
+  hold on: N remaining" on the virtual screen. The wait ended after 3 minutes whatever was left; now only when the count has not dropped for one.
+- The game still runs behind the screen, as before. It applies to the PC too, where a cold cache had the same fault.
