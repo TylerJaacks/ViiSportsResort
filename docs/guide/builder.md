@@ -96,8 +96,8 @@ change one. **Make your Mii** opens the Miis page. Only this Play button checks 
 start without one.
 
 **Game settings** are available after the first start and while the game is closed: frame interpolation, the headset's
-refresh rate and resolution, what the desktop window shows, volume, mute, the frame rate display and American text. They
-are kept in the game's [`Config.toml`](/guide/playing).
+refresh rate and resolution, what the desktop window shows, [Recording mode](/guide/recording#recording-mode), volume, mute,
+the frame rate display and American text. They are kept in the game's [`Config.toml`](/guide/playing).
 
 The game folder is self-contained: the disc is in `disc\` and your saves and settings in `UserData\`. Move or rename it
 as you like and start its `ViiSportsResort.exe` directly. Do not share it: it contains Nintendo's game.

@@ -14,6 +14,7 @@
 #include "imgui.hpp"
 #include "stereo.hpp"
 #include "stereo_mirror.hpp"
+#include "stereo_recording_draw.hpp"
 #include "stereo_interpolation.hpp"
 #include "scene_camera.hpp"
 #include "stereo_overlay.hpp"
@@ -1205,6 +1206,31 @@ const wgpu::TextureView& drawn_eye_view(const gfx::StereoReplayFrame& replay, ui
   return target.rateMap ? target.colorView : g_stereoEyeTargets[eye].output().view;
 }
 
+// Recording mode shows an eye, whatever the desktop view is set to.
+AuroraStereoMirrorView desktop_mirror_view() noexcept {
+  const auto view = gfx::get_stereo_mirror_view();
+  if (!stereo_recording::enabled()) {
+    return view;
+  }
+  return view == AURORA_STEREO_MIRROR_RIGHT_EYE ? view : AURORA_STEREO_MIRROR_LEFT_EYE;
+}
+
+// What goes over an immersive eye once its passes are drawn. The recording takes its picture before the panels.
+void finish_immersive_eye(const wgpu::CommandEncoder& encoder, const gfx::StereoReplayFrame& replay, uint32_t eye) {
+  const auto& view = drawn_eye_view(replay, eye);
+  const auto& projection = replay.eyes[eye].projection;
+  const auto& viewFromCenter = replay.eyes[eye].viewFromCenter;
+  stereo_overlay::composite_scene(encoder, view, projection, viewFromCenter, eye, replay.cockpit.unitsPerMeter);
+  if (eye == (desktop_mirror_view() == AURORA_STEREO_MIRROR_RIGHT_EYE ? 1u : 0u) && !replay.eyes[eye].target.rateMap) {
+    if (const auto* picture =
+            stereo_recording::draw(encoder, g_stereoEyeTargets[eye].output(), projection, viewFromCenter)) {
+      stereo_overlay::composite_fade(encoder, *picture, replay.fade);
+    }
+  }
+  stereo_overlay::composite_immersive(encoder, view, projection, viewFromCenter, eye);
+  stereo_overlay::composite_fade(encoder, view, replay.fade);
+}
+
 void encode_virtual_screen_eye(wgpu::CommandEncoder& encoder, const webgpu::PresentSource& source, uint32_t eyeIndex) {
   const auto& output = g_stereoEyeTargets[eyeIndex].output();
   const std::array attachments{
@@ -2091,15 +2117,17 @@ using stereo::MirrorPlan;
 // than the game's presented one: an eye is already the shape the headset asked
 // for, so letterboxing it to the game's aspect would crop the compositor's view.
 void draw_mirror_eye(const wgpu::RenderPassEncoder& pass, uint32_t eyeIndex, const webgpu::Viewport& bounds) {
-  const auto bindGroup = stereo_eye_copy_bind_group(eyeIndex);
+  const auto recording = stereo_recording::picture();
+  const auto bindGroup = recording ? recording : stereo_eye_copy_bind_group(eyeIndex);
   const auto& output = g_stereoEyeTargets[eyeIndex].output();
   if (!bindGroup || output.size.width == 0 || output.size.height == 0 || bounds.width <= 0.f ||
       bounds.height <= 0.f) {
     return;
   }
   const auto fitted = webgpu::calculate_present_viewport(static_cast<uint32_t>(bounds.width),
-                                                         static_cast<uint32_t>(bounds.height), output.size.width,
-                                                         output.size.height);
+                                                         static_cast<uint32_t>(bounds.height),
+                                                         recording ? 16u : output.size.width,
+                                                         recording ? 9u : output.size.height);
   // A window too small to hold a half still rounds down to nothing here.
   if (fitted.width <= 0.f || fitted.height <= 0.f) {
     return;
@@ -2122,6 +2150,11 @@ void request_mirror_window_aspect(bool mirrorsHeadset, bool freshOutput) noexcep
     if (size.width != 0 && size.height != 0) {
       s_eyeAspect = static_cast<float>(size.width) / static_cast<float>(size.height);
     }
+  }
+  // Without an immersive picture yet, menus fill the same 16:9 window.
+  if (mirrorsHeadset && stereo_recording::enabled()) {
+    window::request_locked_aspect(16.f / 9.f, 1080);
+    return;
   }
   float aspect = 0.f;
   switch (gfx::get_stereo_mirror_view()) {
@@ -2382,6 +2415,7 @@ void shutdown() noexcept {
   g_stereoMirrorState.Reset();
   g_presentationImagePools = {};
   stereo_overlay::shutdown();
+  stereo_recording::shutdown();
   g_metalfxSlots = {};
   g_metalfxPendingOutput = nullptr;
   g_metalfxNextSlot = 0;
@@ -2708,9 +2742,7 @@ void run_retained_stereo_frame(gfx::SealedFrame& sealedFrame) noexcept {
       gfx::render_stereo_eye(sealedFrame, encoder, replay, eye, false);
     }
     // The panel texture from the last sealed frame; its draw data is not ours to touch here.
-    stereo_overlay::composite_immersive(encoder, drawn_eye_view(replay, eye), replay.eyes[eye].projection,
-                                        replay.eyes[eye].viewFromCenter, eye, replay.cockpit.unitsPerMeter);
-    stereo_overlay::composite_fade(encoder, drawn_eye_view(replay, eye), replay.fade);
+    finish_immersive_eye(encoder, replay, eye);
   }
   const auto sink =
       run_stereo_sink(encoder, input->frameToken, g_retainedStereo.logicalFrame, input->mode, &replay);
@@ -2914,9 +2946,12 @@ std::vector<PresentationJob> encode_sealed_frame(gfx::SealedFrame& sealedFrame, 
   const bool mirrorsHeadset = stereo_frame_provider_active() && !window_is_display(headsetOnly);
   const MirrorPlan mirrorPlan =
       headsetOnly ? MirrorPlan::Black
-                  : g_stereoMirrorState.Resolve(gfx::get_stereo_mirror_view(), mirrorsHeadset,
+                  : g_stereoMirrorState.Resolve(desktop_mirror_view(), mirrorsHeadset,
                                                 stereoOutput, immersiveReplay);
   request_mirror_window_aspect(mirrorsHeadset, stereoOutput);
+  if (!mirrorsHeadset || !stereo_recording::enabled()) {
+    stereo_recording::forget();
+  }
   // MetalFX upscaling (macOS) submits the encoder and continues in a new one, which would part the eye replays from
   // the stereo sink's submission below, so it only serves frames no headset takes.
   const bool metalfxEnabled = ctx.metalfxEnabled && !stereoOutput && !stereo_frame_provider_active();
@@ -3081,11 +3116,7 @@ std::vector<PresentationJob> encode_sealed_frame(gfx::SealedFrame& sealedFrame, 
         gfx::render_stereo_eye(sealedFrame, encoder, *ctx.stereoReplay, eye,
                                !ctx.retainStereo && eye + 1 == AURORA_STEREO_EYE_COUNT);
       }
-      stereo_overlay::composite_immersive(encoder, drawn_eye_view(*ctx.stereoReplay, eye),
-                                          ctx.stereoReplay->eyes[eye].projection,
-                                          ctx.stereoReplay->eyes[eye].viewFromCenter, eye,
-                                          ctx.stereoReplay->cockpit.unitsPerMeter);
-      stereo_overlay::composite_fade(encoder, drawn_eye_view(*ctx.stereoReplay, eye), ctx.stereoReplay->fade);
+      finish_immersive_eye(encoder, *ctx.stereoReplay, eye);
       encode_steps::add(encode_steps::Composite);
     }
   }
@@ -4064,6 +4095,9 @@ void aurora_set_display_layer_visible(bool visible) {
   aurora::g_displayLayerVisible.store(visible, std::memory_order_release);
 }
 AuroraStereoMirrorView aurora_get_stereo_mirror_view() { return aurora::gfx::get_stereo_mirror_view(); }
+void aurora_set_stereo_recording(bool enabled, float height, bool steady) {
+  aurora::stereo_recording::set(enabled, height, steady);
+}
 void aurora_set_background_input(bool value) {
   aurora::g_config.allowJoystickBackgroundEvents = value;
   aurora::window::set_background_input(value);

@@ -76,6 +76,9 @@ struct RuntimeUserConfig {
     std::optional<bool> vrDirectPresentation;
     std::optional<bool> vrMultiview;
     std::optional<std::string> vrMirrorView;
+    std::optional<bool> vrRecordingMode;
+    std::optional<float> vrRecordingHeight;
+    std::optional<bool> vrRecordingSteady;
     std::optional<std::string> vrControllerMode;
     std::optional<uint32_t> vrFrameInterpolationFps;
     std::optional<uint32_t> vrRefreshRate;
@@ -577,6 +580,13 @@ inline void EnsureConfigFile() {
               "# Smooth edges in the headset (4 samples per pixel). Off, thin things far\n"
               "# away shimmer. Costs graphics card time. Read at launch.\n"
               "antialiasing = " << (VrAntialiasingDefault() ? "true" : "false") << "\n"
+              "# Recording mode, for OBS on a PC: a 16:9 desktop window without the settings\n"
+              "# panel, and a lighter picture in the headset (80% of render_scale, at most 72\n"
+              "# frames a second). recording_height moves the picture between -1 (low) and\n"
+              "# 1 (high); recording_steady evens out small head movements. Live.\n"
+              "recording_mode = false\n"
+              "recording_height = 0.0\n"
+              "recording_steady = false\n"
               "world_units_per_meter = 10.0\n"
               "hud_distance_meters = 2.0\n"
               "hud_width_meters = " MKW_VR_HUD_WIDTH_METERS_DEFAULT_TEXT "\n"
@@ -890,6 +900,15 @@ inline RuntimeUserConfig ParseConfigDocument(const toml::value& document) {
     if (auto value = FindConfigValue<std::string>(document, "vr", "mirror_view");
         value && IsSupportedVrMirrorView(*value)) {
         config.vrMirrorView = *value;
+    }
+    if (auto value = FindConfigValue<bool>(document, "vr", "recording_mode")) {
+        config.vrRecordingMode = *value;
+    }
+    if (auto value = FindConfigFloat(document, "vr", "recording_height"); value && *value >= -1.0f && *value <= 1.0f) {
+        config.vrRecordingHeight = *value;
+    }
+    if (auto value = FindConfigValue<bool>(document, "vr", "recording_steady")) {
+        config.vrRecordingSteady = *value;
     }
     if (auto value = FindConfigValue<std::string>(document, "vr", "controller_mode");
         value && IsSupportedVrControllerMode(*value)) {
@@ -1231,6 +1250,24 @@ inline bool SetVrMirrorView(std::string value) {
     return WriteSetting("vr", "mirror_view", FormatString(value));
 }
 
+inline bool SetVrRecordingMode(bool value) {
+    Mutable().vrRecordingMode = value;
+    return WriteSetting("vr", "recording_mode", value ? "true" : "false");
+}
+
+inline bool SetVrRecordingHeight(float value) {
+    value = std::clamp(value, -1.0f, 1.0f);
+    Mutable().vrRecordingHeight = value;
+    std::ostringstream formatted;
+    formatted << value;
+    return WriteSetting("vr", "recording_height", formatted.str());
+}
+
+inline bool SetVrRecordingSteady(bool value) {
+    Mutable().vrRecordingSteady = value;
+    return WriteSetting("vr", "recording_steady", value ? "true" : "false");
+}
+
 inline bool SetVrControllerMode(std::string value) {
     if (!IsSupportedVrControllerMode(value)) {
         return false;
@@ -1288,6 +1325,7 @@ inline constexpr std::string_view kVrPreferenceKeys[] = {
     // VR
     "flat_screen", "immersive_window", "render_scale", "antialiasing", "performance_level", "foveation",
     "frame_interpolation_fps", "frame_interpolation", "refresh_rate", "passthrough", "mirror_view", "recenter_key",
+    "recording_mode", "recording_height", "recording_steady",
     "hud_virtual_screen", "hud_distance_meters", "hud_width_meters",
     // Camera
     "lean_back_degrees", "first_person_toggle_click", "real_arms", "hand_tracking", "object_culling",
@@ -1309,6 +1347,9 @@ inline bool ResetVrPreferences() {
     config.vrRefreshRate.reset();
     config.vrPassthrough.reset();
     config.vrMirrorView.reset();
+    config.vrRecordingMode.reset();
+    config.vrRecordingHeight.reset();
+    config.vrRecordingSteady.reset();
     config.vrRecenterKey.reset();
     config.vrHudVirtualScreen.reset();
     config.vrHudDistanceMeters.reset();
@@ -1813,6 +1854,38 @@ inline std::string VrControllerMode(std::string fallback = kVrControllerModeDefa
 inline uint32_t VrFrameInterpolationFps() {
     return mkw::vr::NormalizeFrameInterpolationFps(
         Get().vrFrameInterpolationFps.value_or(VrFrameInterpolationFpsDefault()));
+}
+
+// Recording mode: a 16:9 desktop window for OBS, and less work for the graphics card so OBS gets its share.
+// The Quest has no desktop window.
+inline bool VrRecordingMode() {
+#if defined(__ANDROID__)
+    return false;
+#else
+    return Get().vrRecordingMode.value_or(false);
+#endif
+}
+
+// Where in the eye's picture the 16:9 part sits: 0 straight ahead, 1 the top, -1 the bottom.
+inline float VrRecordingHeight() {
+    return Get().vrRecordingHeight.value_or(0.0f);
+}
+
+inline bool VrRecordingSteady() {
+    return Get().vrRecordingSteady.value_or(false);
+}
+
+inline constexpr float kVrRecordingRenderScale = 0.8f;
+
+// What the headset really gets: the settings themselves, or less while recording.
+inline float VrActiveRenderScale() {
+    return VrRecordingMode() ? std::max(VrRenderScale() * kVrRecordingRenderScale, kVrRenderScaleMin)
+                             : VrRenderScale();
+}
+
+inline uint32_t VrActiveFrameInterpolationFps() {
+    const uint32_t target = VrFrameInterpolationFps();
+    return VrRecordingMode() && target != 0 ? 72u : target;
 }
 
 inline uint32_t VrRefreshRate(uint32_t fallback = kVrRefreshRateDefault) {

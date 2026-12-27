@@ -5507,3 +5507,20 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
   with a shell command (`tar -xf` or `cat >`) and deletes it there. Used for the disc, the text, the save and Miis, and the settings.
 - `Config.toml` on that headset belongs to root, mode 644, so overwriting it would have failed next: it is now replaced with `mv -f`.
 - Builder tests pass. **Not checked:** the new copy on a headset.
+
+## Recording mode (2026-12-26)
+
+- **User:** "Is there anything we can do to make it easier to record using obs?"; "Build it"; "The 16:9 view should be a vr view".
+- `[vr] recording_mode`, `recording_height`, `recording_steady`: on the VR tab, and (without the height) on the builder's Play page.
+  The Quest app has no window, so it is always off there.
+- **Picture:** `stereo_recording.cpp` draws a 1920x1080 image from one finished eye: a 16:9 camera at the eye, looking straight ahead
+  rather than along the middle of the lopsided eye image. It is taken after the scene overlays (shot window, wrist panel, callout) and before
+  the settings panel and badge, so `stereo_overlay` now has `composite_scene` and `composite_immersive`. The fade is drawn on both.
+- It shows an eye whatever `mirror_view` says (right only for `right`). Menus, and a run without a headset such as the smoke test, are flat.
+- **Steady:** follows a smoothed head rotation (0.35 s) with 85% of the picture's width, never leaving the eye's image.
+- **Lighter:** `VrActiveRenderScale` (x0.8) and `VrActiveFrameInterpolationFps` (at most 72, 0 stays 0) apply at once and leave the settings alone.
+- **Checked:** unit tests (`stereo_recording_test.cpp`), builder tests, build and smoke test. The real frame worker, run on Vulkan with a made-up
+  90 Hz headset and a test scene (a changed copy of `stereo_frame_worker_smoke.cpp`, not kept): the picture matched the expected crop of the
+  eye with and without steadying, and the captured window matched the picture with `mirror_view` on both eyes. That test needs its own alpha
+  compare, swap table and depth range set, or the eyes are black.
+- **Not checked:** a sport in a headset, how the steadying looks with real head movement, and whether OBS now keeps up.

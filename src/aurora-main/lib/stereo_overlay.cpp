@@ -1236,12 +1236,17 @@ wgpu::CommandBuffer prepare_badge(ImDrawData* drawData, float widthFraction, flo
   return buffer;
 }
 
-void composite_immersive(const wgpu::CommandEncoder& encoder, const wgpu::TextureView& eye,
-                         const Mat4x4<float>& eyeFrustum, const Mat3x4<float>& viewFromCenter,
-                         uint32_t eyeIndex, float unitsPerMeter) noexcept {
+void composite_scene(const wgpu::CommandEncoder& encoder, const wgpu::TextureView& eye,
+                     const Mat4x4<float>& eyeFrustum, const Mat3x4<float>& viewFromCenter, uint32_t eyeIndex,
+                     float unitsPerMeter) noexcept {
   composite_shot_window(encoder, eye, eyeFrustum, viewFromCenter, unitsPerMeter, eyeIndex);
   composite_watch(encoder, eye, eyeFrustum, viewFromCenter, unitsPerMeter, eyeIndex);
   composite_callout(encoder, eye, eyeFrustum, viewFromCenter, unitsPerMeter, eyeIndex);
+}
+
+void composite_immersive(const wgpu::CommandEncoder& encoder, const wgpu::TextureView& eye,
+                         const Mat4x4<float>& eyeFrustum, const Mat3x4<float>& viewFromCenter,
+                         uint32_t eyeIndex) noexcept {
   auto& state = g_state;
   if (state.panelSlot.visible && !layer_mode()) {
     float screenWidth = 0.f;

@@ -32,11 +32,15 @@ wgpu::CommandBuffer prepare_badge(ImDrawData* drawData, float widthFraction, flo
 // Draws the most recently prepared panel over a finished immersive eye, on the
 // 2D layer's virtual screen seen through that eye's frustum and view, then the
 // badge (which layer mode does not take away).
-// unitsPerMeter: the replay frame's world units per metre (viewFromCenter's translation scale),
-// which the wrist panel needs to place its seat-space (metre) pose.
 void composite_immersive(const wgpu::CommandEncoder& encoder, const wgpu::TextureView& eye,
                          const Mat4x4<float>& eyeFrustum, const Mat3x4<float>& viewFromCenter,
-                         uint32_t eyeIndex, float unitsPerMeter = 0.f) noexcept;
+                         uint32_t eyeIndex) noexcept;
+// unitsPerMeter: the replay frame's world units per metre (viewFromCenter's translation scale),
+// which the wrist panel needs to place its seat-space (metre) pose.
+// Goes first: what belongs to the sport (the shot window, the wrist panel and the callout), which a recording shows too.
+void composite_scene(const wgpu::CommandEncoder& encoder, const wgpu::TextureView& eye,
+                     const Mat4x4<float>& eyeFrustum, const Mat3x4<float>& viewFromCenter, uint32_t eyeIndex,
+                     float unitsPerMeter) noexcept;
 
 // Darkens a finished eye to black (aurora_set_stereo_fade): 0 = nothing is drawn, 1 = black.
 void composite_fade(const wgpu::CommandEncoder& encoder, const wgpu::TextureView& eye, float amount) noexcept;

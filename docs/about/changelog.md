@@ -14,6 +14,7 @@ The first public beta: *Wii Sports Resort* in VR, for PC VR and Quest, made from
 - **The desktop builder** for Windows: it makes the game from your disc image, starts it and changes its settings.
 - **Quest standalone**: the builder also makes the Quest app and puts it on your headset, without Android Studio.
 - **Miis and saves**: edit your Miis, back up your progress and copy it between PC and Quest.
+- **Recording mode** for videos: a 16:9 desktop window with one eye's view, and less work for the graphics card.
 - **American English text** and units, if you also own the American disc.
 - **Updates**: the builder tells you about a new version, installs it if you want, and then redoes only the build steps that are needed.
 

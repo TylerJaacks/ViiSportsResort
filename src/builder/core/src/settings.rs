@@ -23,11 +23,13 @@ struct Setting {
     kind: Kind,
 }
 
-const SETTINGS: [Setting; 8] = [
+const SETTINGS: [Setting; 10] = [
     Setting { id: "interpolation", section: "vr", key: "frame_interpolation_fps", fallback: "1", kind: Number(|v| matches!(v, 0 | 1 | 72 | 90 | 120)) },
     Setting { id: "refreshRate", section: "vr", key: "refresh_rate", fallback: "0", kind: Number(|v| v == 0 || (50..=240).contains(&v)) },
     Setting { id: "renderScale", section: "vr", key: "render_scale", fallback: "100", kind: Percent(25, 200) },
     Setting { id: "mirrorView", section: "vr", key: "mirror_view", fallback: "left", kind: Text(&["left", "right", "both", "normal", "none"]) },
+    Setting { id: "recording", section: "vr", key: "recording_mode", fallback: "false", kind: Bool },
+    Setting { id: "recordingSteady", section: "vr", key: "recording_steady", fallback: "false", kind: Bool },
     Setting { id: "showFps", section: "video", key: "show_fps", fallback: "false", kind: Bool },
     Setting { id: "volume", section: "audio", key: "volume", fallback: "100", kind: Percent(0, 100) },
     Setting { id: "muted", section: "audio", key: "muted", fallback: "false", kind: Bool },

@@ -130,18 +130,20 @@ fn settings_are_read_checked_and_written_as_the_game_wants_them() {
     let config = GameConfig::new(path.clone());
     let shown = settings::read(&config);
     for (id, value) in [("interpolation", "90"), ("renderScale", "80"), ("mirrorView", "left"), ("volume", "100"),
-        ("refreshRate", "0"), ("muted", "false"), ("showFps", "false"), ("usText", "true")] {
+        ("refreshRate", "0"), ("muted", "false"), ("showFps", "false"), ("usText", "true"),
+        ("recording", "false"), ("recordingSteady", "false")] {
         assert_eq!(shown[id], value, "{id}");
     }
-    assert_eq!(shown.len(), 8);
+    assert_eq!(shown.len(), 10);
 
-    for (id, value) in [("interpolation", "0"), ("renderScale", "125"), ("mirrorView", "none"), ("volume", "45"),
+    for (id, value) in [("recording", "true"), ("recordingSteady", "true"),
+        ("interpolation", "0"), ("renderScale", "125"), ("mirrorView", "none"), ("volume", "45"),
         ("refreshRate", "120"), ("muted", "true"), ("showFps", "true"), ("usText", "false")] {
         settings::set(&config, id, value).unwrap();
         assert_eq!(settings::read(&config)[id], value, "{id}");
     }
     let before = fs::read_to_string(&path).unwrap();
-    for line in ["[video]\nshow_fps = true\nframe_interpolation_fps = 0", "[vr]\nrefresh_rate = 120\nframe_interpolation_fps = 0",
+    for line in ["[video]\nshow_fps = true\nframe_interpolation_fps = 0", "[vr]\nrefresh_rate = 120\nrecording_steady = true\nrecording_mode = true\nframe_interpolation_fps = 0",
         "render_scale = 1.25", "mirror_view = \"none\"", "volume = 0.45", "[game]\nus_text = false"] {
         assert!(before.contains(line), "{line} is not in\n{before}");
     }

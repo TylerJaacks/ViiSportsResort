@@ -57,8 +57,8 @@ AuroraDisplayMode get_display_mode();
 uint64_t refresh_period_nanos() noexcept;
 void set_window_size(uint32_t width, uint32_t height);
 // Locks a windowed desktop window to `aspect` (width / height), or releases it with 0. Callable
-// from any thread; the thread that pumps SDL's events applies it.
-void request_locked_aspect(float aspect) noexcept;
+// from any thread; the thread that pumps SDL's events applies it. height: the height wanted, 0 to keep it.
+void request_locked_aspect(float aspect, int height = 0) noexcept;
 bool aspect_locked() noexcept;
 void set_window_position(uint32_t x, uint32_t y);
 void center_window();

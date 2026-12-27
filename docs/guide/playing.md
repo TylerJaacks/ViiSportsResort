@@ -43,11 +43,14 @@ Every teleport, snap turn and recenter blinks the view black for a moment.
 | `[vr] render_scale` | Headset resolution, `0.25` to `2.0` |
 | `[vr] antialiasing` | `true` smooths edges in the headset (4 samples per pixel), so thin things far away shimmer less; `false` saves graphics card time. On by default on the PC |
 | `[vr] mirror_view` | What the desktop window shows: `left`, `right`, `both`, `normal` or `none` |
+| `[vr] recording_mode` | `true` sets the desktop window up for [recording](/guide/recording#recording-mode): one eye's view in 16:9, and less work for the graphics card. PC only |
+| `[vr] recording_height` | Which part of the view the recording shows, `-1.0` (lower) to `1.0` (higher) |
+| `[vr] recording_steady` | `true` evens out small head movements in the recording |
 | `[audio] volume`, `muted` | Volume from `0.0` to `1.0`, and mute |
 | `[video] show_fps` | Frame rate in the desktop window |
 | `[game] us_text` | American text, if you [added it](/guide/builder#american-english-text) |
 
-All but `dvd_root` and `antialiasing` can also be changed on the builder's [Play page](/guide/builder#play).
+All but `dvd_root`, `antialiasing` and `recording_height` can also be changed on the builder's [Play page](/guide/builder#play).
 
 There is no in-game menu for the [opinionated changes](/sports/) yet; they are always on in VR.
 

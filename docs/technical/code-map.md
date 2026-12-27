@@ -18,6 +18,7 @@ The code behind every [opinionated change](/sports/), by sport. Functions are in
 | Shorter freezes at scene starts and camera cuts; parts of the picture can appear a moment later instead | `CopyTextureRef::redrawn` (`GXFrameBuffer.cpp`), `kRedrawnCopyPipelineWaitMs` (`gfx/common.cpp`), `wait_pipeline_impl` (`pipeline_cache.cpp`) |
 | Smooth edges in the headset | `[vr] antialiasing` (`runtime_config.h`), `AuroraConfig::eyeMsaa`, `ensure_stereo_eye_target` (`aurora.cpp`), `eyeSamples` in the stereo pipelines (`command_processor.cpp`) |
 | The desktop window takes the headset view's shape | `request_mirror_window_aspect` (`aurora.cpp`), `apply_requested_aspect` (`window.cpp`) |
+| Recording mode: a 16:9 picture of one eye, optionally steadied, without the panels | `finish_immersive_eye`, `draw_mirror_eye` (`aurora.cpp`), `stereo_recording.cpp` / `.hpp`; settings in `runtime_config.h`, `ApplyVrRecordingMode` (`settings_overlay.cpp`) |
 
 ## Swordplay
 

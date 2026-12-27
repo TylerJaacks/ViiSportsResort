@@ -209,6 +209,18 @@ int VrMirrorViewFromConfig() {
     return 0;
 }
 int g_vrMirrorView = VrMirrorViewFromConfig();
+#if !defined(__ANDROID__)
+bool g_vrRecordingMode = RuntimeConfigFile::VrRecordingMode();
+bool g_vrRecordingSteady = RuntimeConfigFile::VrRecordingSteady();
+int g_vrRecordingHeightPercent = static_cast<int>(std::lround(RuntimeConfigFile::VrRecordingHeight() * 100.0f));
+#endif
+// The settings recording mode lowers, and its desktop picture.
+void ApplyVrRecordingMode() {
+    mkw::vr::OpenXRSetRenderScale(RuntimeConfigFile::VrActiveRenderScale());
+    mkw::vr::OpenXRSetFrameInterpolationFps(RuntimeConfigFile::VrActiveFrameInterpolationFps());
+    aurora_set_stereo_recording(RuntimeConfigFile::VrRecordingMode(), RuntimeConfigFile::VrRecordingHeight(),
+                                RuntimeConfigFile::VrRecordingSteady());
+}
 // Config spellings and menu labels for the VR controllers, index-matched to
 // mkw::vr::OpenXRControllerMode.
 constexpr std::array<const char*, 3> kVrControllerModeNames{"wii_remote", "gamepad", "none"};
@@ -1424,6 +1436,11 @@ void ResetVrSettings() {
     g_vrFrameInterpolationMode = VrFrameInterpolationModeFromConfig();
     g_vrRefreshRate = VrRefreshRateFromConfig();
     g_vrMirrorView = VrMirrorViewFromConfig();
+#if !defined(__ANDROID__)
+    g_vrRecordingMode = RuntimeConfigFile::VrRecordingMode();
+    g_vrRecordingSteady = RuntimeConfigFile::VrRecordingSteady();
+    g_vrRecordingHeightPercent = static_cast<int>(std::lround(RuntimeConfigFile::VrRecordingHeight() * 100.0f));
+#endif
     g_vrRecenterScancode = VrRecenterScancodeFromConfig();
     g_vrRecenterRebinding = false;
     g_vrLeanBackDegrees = RuntimeConfigFile::VrLeanBackDegrees();
@@ -1432,7 +1449,6 @@ void ResetVrSettings() {
     const auto view = static_cast<RuntimeConfigFile::VrRaceView>(g_vrRaceView);
     mkw::vr::MkwVRPolicySetImmersiveRaces(!g_vrFlatScreen);
     mkw::vr::OpenXRSetImmersiveWindow(view == RuntimeConfigFile::VrRaceView::ImmersiveWindow);
-    mkw::vr::OpenXRSetRenderScale(RuntimeConfigFile::VrRenderScale());
 #if defined(MKW_PLATFORM_VISIONOS)
     mkw::vr::OpenXRSetPassthrough(g_vrPassthrough);
 #endif
@@ -1440,7 +1456,7 @@ void ResetVrSettings() {
     aurora_set_stereo_foveation(static_cast<uint32_t>(g_vrFoveation));
 #endif
     mkw::vr::OpenXRSetDisplayRefreshRate(kVrRefreshRates[static_cast<size_t>(g_vrRefreshRate)]);
-    mkw::vr::OpenXRSetFrameInterpolationFps(RuntimeConfigFile::VrFrameInterpolationFps());
+    ApplyVrRecordingMode();
     aurora_set_stereo_mirror_view(static_cast<AuroraStereoMirrorView>(g_vrMirrorView));
     mkw::vr::OpenXRSetLeanBackDegrees(g_vrLeanBackDegrees);
     mkw::vr::MkwVRObjectCullingApplyConfiguredSettings();
@@ -1484,8 +1500,8 @@ void DrawVrSettings() {
                      ImGuiSliderFlags_AlwaysClamp);
     if (ImGui::IsItemDeactivatedAfterEdit()) {
         const float scale = static_cast<float>(g_vrRenderScalePercent) / 100.0f;
-        mkw::vr::OpenXRSetRenderScale(scale);
         RuntimeConfigFile::SetVrRenderScale(scale);
+        ApplyVrRecordingMode();
     }
     if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip(
@@ -1496,13 +1512,15 @@ void DrawVrSettings() {
             "the game while the eyes change size.");
     }
     if (const auto eyes = mkw::vr::OpenXRGetEyeResolution(static_cast<float>(g_vrRenderScalePercent) / 100.0f);
-        eyes.width != 0) {
+        eyes.width != 0 && !RuntimeConfigFile::VrRecordingMode()) {
         if (eyes.width == eyes.scaled_width && eyes.height == eyes.scaled_height) {
             ImGui::TextDisabled("Each eye: %u x %u", eyes.width, eyes.height);
         } else {
             ImGui::TextDisabled("Each eye: %u x %u now, %u x %u at %d%%", eyes.width, eyes.height, eyes.scaled_width,
                                 eyes.scaled_height, g_vrRenderScalePercent);
         }
+    } else if (eyes.width != 0) {
+        ImGui::TextDisabled("Each eye: %u x %u, lowered by Recording mode", eyes.width, eyes.height);
     }
 #if defined(MKW_PLATFORM_VISIONOS)
     if (ImGui::Checkbox("Passthrough around the menu screen", &g_vrPassthrough)) {
@@ -1554,8 +1572,8 @@ void DrawVrSettings() {
     if (ImGui::Combo("VR frame interpolation (experimental)", &g_vrFrameInterpolationMode,
                      kVrInterpolationLabels.data(), static_cast<int>(kVrInterpolationLabels.size()))) {
         const auto target = kVrInterpolationFps[static_cast<size_t>(g_vrFrameInterpolationMode)];
-        mkw::vr::OpenXRSetFrameInterpolationFps(target);
         RuntimeConfigFile::SetVrFrameInterpolationFps(target);
+        ApplyVrRecordingMode();
     }
     if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip(
@@ -1585,6 +1603,42 @@ void DrawVrSettings() {
             "and None leaves the window black. Menus reach the headset as a screen showing this "
             "same desktop image, so the eye choices only differ from Normal during a sport.");
     }
+#if !defined(__ANDROID__)
+    if (ImGui::Checkbox("Recording mode", &g_vrRecordingMode)) {
+        RuntimeConfigFile::SetVrRecordingMode(g_vrRecordingMode);
+        ApplyVrRecordingMode();
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip(
+            "For OBS and other recorders. This window becomes 16:9 and shows one eye's view, without the "
+            "headset's settings panel or the frame rate. The headset gets a softer picture (80%% of Render "
+            "resolution, at most 72 new frames a second), which leaves the graphics card time to record. "
+            "Turn it on before you start recording. Applies immediately.");
+    }
+    if (g_vrRecordingMode) {
+        ImGui::Indent();
+        if (ImGui::SliderInt("Picture height", &g_vrRecordingHeightPercent, -100, 100, "%d%%",
+                             ImGuiSliderFlags_AlwaysClamp)) {
+            aurora_set_stereo_recording(true, static_cast<float>(g_vrRecordingHeightPercent) / 100.0f,
+                                        g_vrRecordingSteady);
+        }
+        if (ImGui::IsItemDeactivatedAfterEdit()) {
+            RuntimeConfigFile::SetVrRecordingHeight(static_cast<float>(g_vrRecordingHeightPercent) / 100.0f);
+        }
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("Your view is taller than a video. 0 records straight ahead, lower shows more of your hands.");
+        }
+        if (ImGui::Checkbox("Steady picture", &g_vrRecordingSteady)) {
+            RuntimeConfigFile::SetVrRecordingSteady(g_vrRecordingSteady);
+            ApplyVrRecordingMode();
+        }
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("Evens out small head movements in the recording and shows a little less at the edges. "
+                              "The headset is not affected.");
+        }
+        ImGui::Unindent();
+    }
+#endif
 
     ImGui::Separator();
     if (ImGui::Button("Recenter view")) {
@@ -1974,7 +2028,7 @@ void DrawDiagnosticsSettings() {
 void DrawFpsOverlay() {
     AuroraPresentTiming presentTiming{};
     aurora_get_present_timing(&presentTiming);
-    if (!g_showFps) {
+    if (!g_showFps || (RuntimeConfigFile::VrRecordingMode() && mkw::vr::OpenXRIsRunning())) {
         return;
     }
 
@@ -2581,6 +2635,7 @@ void InitializeRuntimeSettings() noexcept {
     aurora_set_stereo_foveation(static_cast<uint32_t>(g_vrFoveation));
 #endif
     aurora_set_stereo_mirror_view(static_cast<AuroraStereoMirrorView>(g_vrMirrorView));
+    ApplyVrRecordingMode();
     mkw::vr::OpenXRSetControllerMode(static_cast<mkw::vr::OpenXRControllerMode>(g_vrControllerMode));
     ApplyVrHudVirtualScreen();
     aurora_set_skip_unready_pipelines(g_skipUnreadyPipelines);

@@ -9,14 +9,37 @@ headset's own recorder. VR already keeps the graphics card busy, so most of this
    To do this every time, open the properties of the OBS shortcut and tick **Run this program as an administrator** under **Compatibility**.
    To check it, open **Help → Log Files → View Current Log**: near the top it must say `Running as administrator: true`.
 2. Put your headset on, start the game and wait for the menu.
-3. Drag the game window larger. The recording is only as sharp as the window, which starts small.
+3. Turn on [**Recording mode**](#recording-mode): press left **Y** in the headset, or **F10** on the keyboard, and open the **VR** tab.
 4. In OBS, add a **Game Capture** source, set its mode to **Capture specific window** and pick `ViiSportsResort.exe`.
 5. Use the [settings below](#obs-settings), then record a minute **in a sport**, not in the menus, and
    [check it for skipped frames](#check-for-skipped-frames).
 
 Run one capture of the game at a time, and remove or disable Display Capture in that scene.
 
+## Recording mode
+
+One switch that sets the game up for a recorder. It is on the **VR** tab of the game's settings panel, on the builder's
+[Play page](/guide/builder#play), and in [`Config.toml`](/guide/playing#settings-userdata-config-toml) as `[vr] recording_mode`.
+
+- **The window becomes 16:9**, 1920x1080 if your display has room for it, and is filled with one eye's view. In OBS it fits a
+  1080p canvas without cropping.
+- **The extras stay out:** the headset's settings panel and the frame rate do not show in the window.
+- **The graphics card gets less to do**, so that OBS gets its turn: the headset's resolution drops to 80% of your setting and at most 72
+  new frames a second are drawn. The picture in the headset is a little softer until you turn it off.
+
+Two more settings appear below it in the panel:
+
+| Setting | What it does |
+| --- | --- |
+| **Picture height** | Your view is taller than a video. 0% records straight ahead; lower shows more of your hands. `[vr] recording_height`, from `-1.0` to `1.0` |
+| **Steady picture** | Evens out small head movements in the video and shows a little less at the edges. The headset is not affected. `[vr] recording_steady` |
+
+Turn it on before you start recording, because the window changes size. It stays on until you turn it off, also the next time you play.
+
 ## Choose what the window shows
+
+With Recording mode on, the window shows the left eye, or the right one if you chose `right` here. The rest of this section is for
+recording without it.
 
 Set it with **Desktop view** in the game (**F10** on the keyboard), on the builder's [Play page](/guide/builder#play), or with
 `[vr] mirror_view` in [`Config.toml`](/guide/playing#settings-userdata-config-toml).
@@ -32,7 +55,8 @@ The menus always show the game's flat picture.
 
 ### Shape and size
 
-An eye's picture is close to square, and in VR the window keeps that shape. For a 16:9 video, make the source fill the width of the
+An eye's picture is close to square, and in VR the window keeps that shape. The recording is only as sharp as the window, which
+starts small, so drag it larger. For a 16:9 video, make the source fill the width of the
 OBS canvas and let the top and bottom fall outside it. Scores and hands low in your view can be cut off, so check the framing in the sport
 you will record.
 
@@ -74,7 +98,7 @@ OBS also writes the totals at the end of each recording to its log (**Help → L
 
 ### Make the game lighter
 
-Change one thing at a time, in this order:
+Turn on [Recording mode](#recording-mode) first. If that is not enough, change one thing at a time, in this order:
 
 1. **Lower the headset's refresh rate** to 72 Hz. With Virtual Desktop or SteamVR, set it there; `[vr] refresh_rate` works only with Meta's own runtime.
 2. **Lower the headset resolution** with **Render resolution** in the game's settings panel, or `[vr] render_scale`. 80% (`0.8`) draws
@@ -99,9 +123,9 @@ qualities. Recording costs speed, and [several sports already run below 60 fps o
 
 ## Tips for a good video
 
-- **Move your head slowly.** Viewers see every small turn, and quick ones are tiring to watch.
+- **Move your head slowly.** Viewers see every small turn, and quick ones are tiring to watch. **Steady picture** helps with the small ones.
 - **Recenter before you start** (**B** in a sport), so the horizon and your position are right from the first second.
-- **Hide the extras:** leave `[video] show_fps` off and close the settings panel, or they end up in the picture.
+- **Hide the extras:** without Recording mode, leave `[video] show_fps` off and close the settings panel, or they end up in the picture.
 - **Pick calm sports for a first video.** Archery, Bowling, Golf and Table Tennis keep the view steady.
 - **Say what it is.** Viewers should know this is an unofficial, AI-written port, and that they need their own disc.
 - **Mind the rights.** The game, its pictures and its music belong to Nintendo, and a video site can apply its own rules to them.

@@ -61,6 +61,7 @@ if (AURORA_ENABLE_GX)
     stereo_replay_test.cpp
     stereo_interpolation_test.cpp
     stereo_mirror_test.cpp
+    stereo_recording_test.cpp
     eye_pass_plan_test.cpp
     foveation_test.cpp
     cockpit_geometry_test.cpp

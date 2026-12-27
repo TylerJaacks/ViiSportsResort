@@ -51,6 +51,8 @@ float g_frameBufferScale = 0.f;
 // The headset mirror's shape (request_locked_aspect), and the window it replaced.
 std::atomic<float> g_requestedAspect{0.f};
 std::atomic<float> g_lockedAspect{0.f};
+std::atomic<int> g_requestedHeight{0};
+int g_lockedHeight = 0;
 int g_unlockedWidth = 0;
 int g_unlockedHeight = 0;
 bool g_frameBufferAspectFit = true;
@@ -381,7 +383,8 @@ void process_event(SDL_Event& event) {
 void apply_requested_aspect() noexcept {
   const float wanted = g_requestedAspect.load(std::memory_order_acquire);
   const float locked = g_lockedAspect.load(std::memory_order_relaxed);
-  if (g_window == nullptr || std::fabs(wanted - locked) < 0.002f ||
+  const int wantedHeight = g_requestedHeight.load(std::memory_order_acquire);
+  if (g_window == nullptr || (std::fabs(wanted - locked) < 0.002f && (!(wanted > 0.f) || wantedHeight == g_lockedHeight)) ||
       g_displayMode.load(std::memory_order_acquire) != AURORA_DISPLAY_MODE_WINDOWED ||
       (SDL_GetWindowFlags(g_window) & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) != 0) {
     return;
@@ -391,6 +394,7 @@ void apply_requested_aspect() noexcept {
     TRY_WARN(SDL_SetWindowSize(g_window, g_unlockedWidth, g_unlockedHeight), "Failed to restore the window size: {}",
              SDL_GetError());
     g_lockedAspect.store(0.f, std::memory_order_release);
+    g_lockedHeight = 0;
     Log.info("Window aspect unlocked, back to {}x{}", g_unlockedWidth, g_unlockedHeight);
     return;
   }
@@ -407,11 +411,23 @@ void apply_requested_aspect() noexcept {
     g_unlockedWidth = width;
     g_unlockedHeight = height;
   }
+  if (wantedHeight > 0) {
+    height = wantedHeight;
+  } else if (g_lockedHeight > 0) {
+    height = g_unlockedHeight; // back from a height that was asked for
+  }
+  g_lockedHeight = wantedHeight;
   // The window's minimum size (create_window) and the display bound the height.
   float h = std::max({static_cast<float>(height), 480.f, 640.f / wanted});
   SDL_Rect usable{};
   if (SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(g_window), &usable) && usable.w > 0) {
     h = std::min(h, static_cast<float>(usable.w) / wanted);
+    if (wantedHeight > 0) {
+      int top = 0;
+      int bottom = 0;
+      SDL_GetWindowBordersSize(g_window, &top, nullptr, &bottom, nullptr);
+      h = std::min(h, static_cast<float>(usable.h - top - bottom));
+    }
   }
   const int newHeight = static_cast<int>(std::lround(h));
   const int newWidth = static_cast<int>(std::lround(h * wanted));
@@ -427,7 +443,10 @@ void apply_requested_aspect() noexcept {
 #endif
 } // namespace
 
-void request_locked_aspect(float aspect) noexcept { g_requestedAspect.store(aspect, std::memory_order_release); }
+void request_locked_aspect(float aspect, int height) noexcept {
+  g_requestedHeight.store(height, std::memory_order_release);
+  g_requestedAspect.store(aspect, std::memory_order_release);
+}
 
 bool aspect_locked() noexcept { return g_lockedAspect.load(std::memory_order_acquire) > 0.f; }
 

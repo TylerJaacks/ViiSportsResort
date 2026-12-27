@@ -211,6 +211,13 @@ typedef enum {
 void aurora_set_stereo_mirror_view(AuroraStereoMirrorView view);
 AuroraStereoMirrorView aurora_get_stereo_mirror_view();
 
+// Recording mode: while the headset runs, the desktop window is 16:9, 1080 pixels high where the display has room,
+// and an immersive frame fills it with a 16:9 part of one eye (the right one if the mirror view is the right eye,
+// else the left), without the headset-only panel and badge. height moves that part: 0 straight ahead, 1 as high
+// as the eye goes, -1 as low. steady crops a little more and evens out small head movements. The headset's own
+// picture does not change. Live, any thread.
+void aurora_set_stereo_recording(bool enabled, float height, bool steady);
+
 // Apple Vision Pro, which has two displays: the headset's eyes while an immersive space runs the
 // OpenXR session, and otherwise the app's window, which hosts aurora_visionos_display_layer().
 // The host says when the headset is presenting (its session running) and when that window is on

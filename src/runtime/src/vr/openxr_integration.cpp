@@ -447,7 +447,7 @@ public:
         config.application_name = aurora_config.appName != nullptr ? aurora_config.appName
                                                                     : "ViiSports Resort";
         config.engine_name = "Aurora";
-        config.resolution_scale = RuntimeConfigFile::VrRenderScale();
+        config.resolution_scale = RuntimeConfigFile::VrActiveRenderScale();
 #if defined(_WIN32)
         config.required_extensions = {"XR_KHR_vulkan_enable2"};
         config.optional_extensions = {"XR_KHR_win32_convert_performance_counter_time",
@@ -2033,7 +2033,7 @@ private:
     std::atomic_bool teardown_requested_{false};
     std::atomic_bool recenter_requested_{false};
     std::atomic<float> lean_back_degrees_{RuntimeConfigFile::VrLeanBackDegrees()};
-    std::atomic<float> render_scale_{RuntimeConfigFile::VrRenderScale()};
+    std::atomic<float> render_scale_{RuntimeConfigFile::VrActiveRenderScale()};
     // The left eye for OpenXRGetEyeResolution: the runtime's description of it, set while a
     // session runs, and the size it is rendered at now (0 without a session).
     mutable std::mutex eye_view_mutex_;
@@ -2042,7 +2042,7 @@ private:
     std::atomic_uint32_t eye_height_{0};
     std::atomic_bool passthrough_{RuntimeConfigFile::VrPassthrough()};
     std::atomic_bool immersive_window_{RuntimeConfigFile::VrImmersiveWindow()};
-    std::atomic_uint32_t frame_interpolation_fps_{RuntimeConfigFile::VrFrameInterpolationFps()};
+    std::atomic_uint32_t frame_interpolation_fps_{RuntimeConfigFile::VrActiveFrameInterpolationFps()};
     std::atomic_bool interpolation_available_{false};
     std::atomic_bool hand_tracking_available_{false};
     std::mutex interpolation_mutex_;
