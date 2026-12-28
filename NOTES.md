@@ -5549,3 +5549,37 @@ User: "Add an update checker if the releases is newer than launcher", then "Can 
   `UpdateRumble`, which passes on the game's rumble only in Wii Remote mode.
 - **Headset check on PC (user: "That feels better honestly"):** switched to Wii Remote at 23:50, then Table Tennis and Golf
   (base_1798350600). The default stays. **Not checked:** Wii Remote mode on the Quest, and in the other sports.
+
+## Steam Frame: a native Linux arm64 build that compiles (2026-12-28)
+
+- **User:** "Port this to the Steam Frame via Android compat or native port."
+- **Route:** native. [Wiicompiled_VR_Frame](https://github.com/mitch030504/Wiicompiled_VR_Frame) (the reference runtime on the Steam Frame)
+  reports that its Android build in Lepton starts in VR with no picture, because Lepton's Vulkan driver cannot share images between devices, and
+  that its native SteamOS build works with the same-device binding. Read from its pull request and README only; none of its code was seen or used.
+- **Code:** the PC's binding now also compiles on Linux that is not Android: `openxr_vulkan_win32.{h,cpp}`, `openxr_windows.h` and
+  `vulkan_win32_interop.cpp` (which calls the static Dawn's `AuroraDawnVulkan*` directly there, as `vulkan_direct_interop.cpp` does on the Quest).
+  `openxr_integration.cpp` and `openxr_input.cpp` got Linux branches: `XR_KHR_vulkan_enable2` required, `XR_KHR_convert_timespec_time` for both clocks.
+  No Windows or Android branch was changed, only widened conditions. Controllers stay on the Touch bindings (Valve: the Steam Frame's show up as Touch
+  unless `XR_VALVE_frame_controller_interaction` is requested).
+- **CMake:** `MKW_LINUX_CPU` (a cross-compiled arm64 build cannot use `-mcpu=native`), Vulkan headers fetched on Linux too, the PE-to-ELF rewrite of
+  the blob assembly on Linux with `MKW_GENERATED_HOST_DIR` for a translation made in another folder, and `MKW_LINK_WITHOUT_GAME`.
+- **Build machine:** `tools/frame/Dockerfile`, Clang 19 on Debian 13 x86-64 with the files of Valve's arm64 Sniper SDK image as sysroot
+  (`sha256:966ad3ef...`). Valve's Devkit Client starts a Linux arm64 title in Sniper, whose glibc is 2.31; a first attempt against Debian 13's own
+  arm64 packages (glibc 2.41) would not have started there. Found on the way: absolute links in the copied sysroot made the linker take `libpthread.a`
+  without a word; GCC 14 in the SDK has `libstdc++.a` but no `libgcc_s.so`; SDL3's Wayland backend does not compile against Sniper's Wayland 1.18 with
+  a current `wayland-scanner`, so it is off.
+- **Checked on this PC, which has no disc, translation or headset:** Dawn at the pinned revision with Aurora's patches builds (15 `AuroraDawn*`
+  entry points in the archive). `tools\frame_build.ps1 -WithoutGame` compiles and links runtime, Aurora, SDL3, the OpenXR loader and Dawn into a
+  34 MB arm64 program with the binding in it (`OpenXRWindowsVulkanBackend`, `aurora::vulkan_win32`, `xrCreateInstance`). It asks for glibc 2.30 at most.
+  In the Sniper arm64 image under emulation `ldd` finds every library, and the program stops at `undefined symbol: kGuestMapSymbolCount`, the first
+  thing the empty stand-in for the game lacks.
+- **Not checked:** the build with the translated game (the rewrite of `shards.cmake` from the PC's paths was only tried on a made-up list), anything
+  on a Steam Frame, and the Windows and Quest builds after these changes: neither could be compiled here, so `tools\build.ps1 -SmokeTest` is still owed.
+- **AppImage (user: "How can I make an AppImage from the build?"):** `tools\frame_build.ps1 -AppImage`, by `tools/frame/make_appimage.sh`: the game
+  folder without `portable.txt` and `UserData` as squashfs behind the type 2 runtime (`20251108`, hash pinned). `AppRun` puts the first
+  `Config.toml` (no `dvd_root`: the disc is the folder beside the program) and the callout images in `~/.local/share/ViiSportsResort`.
+  Checked with the build without the game, in the arm64 Sniper image under emulation: it unpacks, makes the data folder and stops at the same
+  missing symbol. Docker's emulator refuses the file as it is (`Exec format error`, from the `AI\x02` bytes in the ELF header); the test ran a copy
+  with those cleared. Not checked: mounting with FUSE, the real game, a headset.
+- **Builder stopped at "Build the translator" on a fresh clone:** `Translator.sln` holds the test project, which refers to `src/Launcher/WiiCompiled.Setup.Common`, not in this repository (`RegionalRetroRewindTests.cs`). The builder (`pipeline.rs`) and `docs/guide/building.md` now build `Translator.Cli.csproj` alone, as the CI does. The test project is still broken.
+- **First build with the real game (2026-12-28, after a Desktop build by the builder):** `tools\frame_build.ps1 -AppImage` exit 0; `build\frame-out` 962 MB with a 149 MB arm64 `ViiSportsResort`, AppImage 813 MB. The Windows build of the same tree passed the builder's smoke test (scene 1 reached), so the shared-file changes did not break it. The arm64 program started in the Sniper image under emulation: no missing libraries, config read, OpenXR loader finds no runtime (none there) and the smoke test goes on, Aurora starts and stops at `Error initializing SDL: No available video device` (the container has no display). Nothing further can be checked without the headset.

@@ -49,6 +49,14 @@
 #define XR_USE_TIMESPEC
 #include <openxr/openxr_platform.h>
 #define MKW_OPENXR_GRAPHICS_BACKEND 1
+#elif defined(__linux__)
+// Linux on the headset itself (the Steam Frame): the PC's same-device Vulkan backend, with the
+// POSIX clock conversion.
+#include "vr/openxr_windows.h"
+#include <time.h>
+#define XR_USE_TIMESPEC
+#include <openxr/openxr_platform.h>
+#define MKW_OPENXR_GRAPHICS_BACKEND 1
 #elif defined(MKW_PLATFORM_VISIONOS)
 // Apple Vision Pro: the private CompositorServices provider (vr/visionos) stands in for the
 // OpenXR loader and runtime; Aurora renders with Dawn's Metal backend into its IOSurfaces.
@@ -89,7 +97,7 @@ void ConfigurePolicy(bool enabled) noexcept {
 
 #if MKW_OPENXR_GRAPHICS_BACKEND
 
-#if defined(_WIN32)
+#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__))
 using GraphicsBackend = OpenXRWindowsBackend;
 
 #elif defined(MKW_PLATFORM_VISIONOS)
@@ -437,7 +445,7 @@ public:
         }
 #endif
         runtime_ = std::make_unique<OpenXRRuntime>(logger_);
-#if defined(_WIN32)
+#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__))
         backend_ = std::make_unique<GraphicsBackend>(logger_, kRequiredAuroraBackend == BACKEND_VULKAN);
 #else
         backend_ = std::make_unique<GraphicsBackend>(logger_);
@@ -451,6 +459,14 @@ public:
 #if defined(_WIN32)
         config.required_extensions = {"XR_KHR_vulkan_enable2"};
         config.optional_extensions = {"XR_KHR_win32_convert_performance_counter_time",
+                                      "XR_FB_display_refresh_rate", "XR_EXT_performance_settings"};
+        AddHandMeshExtensions(config);
+#elif defined(__linux__) && !defined(__ANDROID__)
+        // The Steam Frame's controllers answer to the Touch bindings (SteamVR presents them so
+        // unless XR_VALVE_frame_controller_interaction is asked for), which keeps every sport's
+        // buttons where they are on the other headsets.
+        config.required_extensions = {"XR_KHR_vulkan_enable2"};
+        config.optional_extensions = {"XR_KHR_convert_timespec_time",
                                       "XR_FB_display_refresh_rate", "XR_EXT_performance_settings"};
         AddHandMeshExtensions(config);
 #elif defined(MKW_PLATFORM_VISIONOS)
@@ -722,7 +738,7 @@ private:
         AuroraStereoFrame frame{};
     };
 
-#if defined(_WIN32)
+#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__))
     static constexpr AuroraBackend kRequiredAuroraBackend = BACKEND_VULKAN;
     static constexpr const char* kGraphicsBackendName = "Vulkan";
 #elif defined(MKW_PLATFORM_VISIONOS)

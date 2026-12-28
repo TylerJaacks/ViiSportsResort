@@ -4,8 +4,29 @@
 #include "../stereo.hpp"
 #include "../stereo_overlay.hpp"
 #include "gpu.hpp"
+// The same-device bridge is not Windows-only, whatever its name says: on Linux (the Steam Frame) the
+// patched Dawn is linked statically, so its entry points are called directly, as on the Quest
+// (vulkan_direct_interop.cpp); AURORA_DAWN_VULKAN says the package has them.
 #if defined(_WIN32) && defined(WEBGPU_DAWN) && defined(DAWN_ENABLE_BACKEND_VULKAN)
+#define AURORA_VULKAN_SAME_DEVICE 1
 #include <windows.h>
+#elif defined(__linux__) && !defined(__ANDROID__) && defined(WEBGPU_DAWN) && defined(DAWN_ENABLE_BACKEND_VULKAN) && \
+    defined(AURORA_DAWN_VULKAN)
+#define AURORA_VULKAN_SAME_DEVICE 1
+static_assert(AURORA_DAWN_VULKAN == AURORA_DAWN_VULKAN_ABI,
+              "the linked Dawn's Aurora Vulkan ABI differs from aurora/dawn_vulkan_abi.h");
+extern "C" {
+uint32_t AuroraDawnVulkanVersion();
+int AuroraDawnVulkanConfigure(const AuroraDawnVulkanHooks* hooks);
+int AuroraDawnVulkanGetHandles(void* device, AuroraDawnVulkanHandles* out);
+void* AuroraDawnVulkanWrap(void* device, const void* textureDescriptor, uint64_t image);
+int AuroraDawnVulkanRelease(void* device, void* const* textures, uint32_t count);
+void* AuroraDawnVulkanLock(void* device);
+void AuroraDawnVulkanUnlock(void* guard);
+int AuroraDawnVulkanDrain(void* device);
+}
+#endif
+#if defined(AURORA_VULKAN_SAME_DEVICE)
 #include <algorithm>
 #include <array>
 #include <memory>
@@ -22,6 +43,19 @@ struct Api {
   AuroraDawnVulkanLockFn lock = nullptr;
   AuroraDawnVulkanUnlockFn unlock = nullptr;
   AuroraDawnVulkanDrainFn drain = nullptr;
+#if !defined(_WIN32)
+  bool Load() {
+    if (AuroraDawnVulkanVersion() != AURORA_DAWN_VULKAN_ABI) return false;
+    configure = AuroraDawnVulkanConfigure;
+    handles = AuroraDawnVulkanGetHandles;
+    wrap = AuroraDawnVulkanWrap;
+    release = AuroraDawnVulkanRelease;
+    lock = AuroraDawnVulkanLock;
+    unlock = AuroraDawnVulkanUnlock;
+    drain = AuroraDawnVulkanDrain;
+    return true;
+  }
+#else
   bool Load() {
     HMODULE module = GetModuleHandleW(L"webgpu_dawn.dll");
     if (!module) return false;
@@ -38,6 +72,7 @@ struct Api {
 #undef LOAD
     return true;
   }
+#endif
 } api;
 int64_t VkFormat(wgpu::TextureFormat format) {
   switch (format) {

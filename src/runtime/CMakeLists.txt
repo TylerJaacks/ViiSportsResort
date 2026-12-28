@@ -82,6 +82,7 @@ endif()
 
 option(MKW_BUILD_PRODUCTS "Build translated WiiCompiled product targets" ON)
 option(MKW_BUILD_PSQ_TESTS "Build focused PSQ ISA tests" OFF)
+option(MKW_LINK_WITHOUT_GAME "Linux: link the product against an empty stand-in for the game, as a build check" OFF)
 set(MKW_X86_CPU_PROFILE "v3" CACHE STRING
     "Minimum x86-64 CPU profile for translated products (v2 or v3)")
 set_property(CACHE MKW_X86_CPU_PROFILE PROPERTY STRINGS v2 v3)
@@ -418,7 +419,9 @@ if(MKW_PLATFORM_VISIONOS)
     add_compile_definitions(MKW_PLATFORM_VISIONOS=1)
 endif()
 
-if(MKW_PLATFORM_WINDOWS AND MKW_ENABLE_OPENXR)
+# Linux too: the same backend runs on the Steam Frame, and the build machine's own Vulkan headers
+# may be older than the ones this was written against.
+if((MKW_PLATFORM_WINDOWS OR MKW_PLATFORM_LINUX) AND MKW_ENABLE_OPENXR)
     include(FetchContent)
     FetchContent_Declare(vulkan_headers
         URL "https://github.com/KhronosGroup/Vulkan-Headers/archive/015e25c3c91b70eb1a754d36fb14c4ba6ad9b0b9.tar.gz"

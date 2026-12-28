@@ -1,0 +1,34 @@
+# ViiSports (Wii Sports Resort PAL RZTP01) on the Steam Frame itself (SteamOS, Linux arm64).
+# tools\frame_build.ps1 puts it in build\frame-out\UserData\Config.toml unless one is there.
+# Relative paths are relative to this file.
+#
+# None of these values has been measured on a Steam Frame. They are the Quest's, which has a
+# comparable processor, without what only the Quest build has (foveation, hand tracking).
+[paths]
+dvd_root = "../disc"
+
+[video]
+graphics_api = "vulkan"
+gx_thread = true
+gx_overlap_frames = false
+widescreen = true
+force_aspect = true
+
+[vr]
+world_units_per_meter = 1.0
+hud_virtual_screen = true
+hud_distance_meters = 2.0
+hud_width_meters = 2.5
+frame_interpolation_fps = 0
+object_culling = false
+controller_mode = "gamepad"
+hand_tracking = false
+# Nobody looks at the flat window on a headset, and an eye mirror costs a copy.
+mirror_view = "none"
+# The headset can do more (0 is its own choice); 72 is what the Quest holds in most sports.
+refresh_rate = 72
+performance_level = "boost"
+
+[diagnostics]
+openxr_logging = true
+wsr_shape_census = false

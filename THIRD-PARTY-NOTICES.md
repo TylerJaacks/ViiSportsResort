@@ -89,6 +89,14 @@ The desktop builder downloads these to the user's computer:
 - Parts of the Android NDK and platform tools, under the
   [Android SDK licence](https://developer.android.com/studio/terms).
 
+The Steam Frame build (`tools/frame_build.ps1`) downloads Valve's Steam Linux Runtime 3.0 "Sniper" SDK image and Debian
+packages to the user's computer and compiles against them. The game then loads the runtime's libraries on the headset; GCC's
+C++ library is linked into it (GPL-3.0-or-later with the GCC Runtime Library Exception). With `-AppImage` the file starts with the
+[AppImage type 2 runtime](https://github.com/AppImage/type2-runtime) (MIT), downloaded at its release `20251108`.
+
+[Wiicompiled_VR_Frame](https://github.com/mitch030504/Wiicompiled_VR_Frame) by mitch030504 (GPL-3.0) showed which way to the
+Steam Frame works. Its findings are in `docs/technical/steam-frame.md`; none of its code is here.
+
 [doldecomp/ogws](https://github.com/doldecomp/ogws) (CC0-1.0), the *Wii Sports* decompilation, was used as a reference.
 
 ## Nintendo's names and formats

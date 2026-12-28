@@ -13,7 +13,7 @@ hooks, and per-run findings.
 Target platforms, all Vulkan:
 1. Windows x64 (`XR_KHR_vulkan_enable2`, `AURORA_DAWN_VULKAN_ABI = 1`): the active target
 2. Meta Quest standalone (Android arm64): runs, parked
-3. Steam Frame / SteamOS (Linux): not started
+3. Steam Frame / SteamOS (Linux arm64, the PC's Vulkan binding): compiles and links, never run on a headset (`docs/technical/steam-frame.md`)
 
 ## Guardrails
 1. **No guessed addresses or offsets.** Verify every `PPC_NATIVE_OVERRIDE`, `entry_observer`, guest pointer and
@@ -85,6 +85,7 @@ translator inlines small leaf functions, so check the caller's generated file fi
 | `src/builder/core/`                      | Desktop builder without its window (Rust): build steps, launcher, game settings (`settings.rs`, in step with `runtime_config.h`), Mii database, save backups and Quest copies (`saves.rs`, `quest.rs`), updating itself (`updates.rs`); tests: `cargo test -p viisports-core` in `src/builder` |
 | `src/builder/app/`                       | Its window (Tauri): commands in `src/main.rs`, pages in `ui/` (plain HTML, CSS and JS, no npm)                                                                                                         |
 | `src/builder/editor/`                    | Our entry point bundled into mii-creator (which is never committed)                                                                                                                                    |
+| `tools/frame_build.ps1`, `tools/frame/`  | The Steam Frame build: a Linux container (Docker) that compiles for arm64 against Valve's Sniper SDK; `-WithoutGame` checks that the code builds, with no disc; `-AppImage` packs the result into one file |
 | `tools/quest_kit.py`                     | Makes `tools/quest-kit`: the Quest app compiled without the game, for the released builder (`quest_build.rs`, `ndk.rs`, `apk.rs` in the core)                                                          |
 | `.github/workflows/`                     | `builder.yml` tests the builder; `release.yml` makes its Windows package (dev build for `main`, draft release for a `v` tag); `docs.yml` publishes the docs to GitHub Pages                                                                                                         |
 | `tools/package_builder.py`               | Makes the builder's release archive (no clone needed to use it)                                                                                                                                        |

@@ -89,6 +89,7 @@ export default defineConfig({
                     { text: "Hooks and scene IDs", link: "/technical/hooks" },
                     { text: "Where each change lives", link: "/technical/code-map" },
                     { text: "Quest standalone", link: "/technical/quest" },
+                    { text: "Steam Frame", link: "/technical/steam-frame" },
                 ],
             },
         ],

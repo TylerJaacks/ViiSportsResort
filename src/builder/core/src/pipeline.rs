@@ -183,7 +183,7 @@ impl Pipeline<'_> {
             "extract" => self.extract(log, cancel),
             "us-text" => self.add_us_text(log, cancel),
             "dawn" => script("tools/build_dawn_vulkan.ps1", &args!["-Jobs", jobs]),
-            "translator" => exec(Path::new("dotnet"), &args!["build", "src/translator/Translator.sln", "-c", "Release"]),
+            "translator" => exec(Path::new("dotnet"), &args!["build", "src/translator/src/Translator.Cli/Translator.Cli.csproj", "-c", "Release"]),
             "translate" => {
                 check_main_dol(&ws.extracted())?;
                 exec(&ws.translator(), &args!["translate-recursive", "0x80006310", "--project", "projects/wsr/recomp.yml",

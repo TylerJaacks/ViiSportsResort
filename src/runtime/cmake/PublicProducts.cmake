@@ -15,7 +15,8 @@ get_filename_component(MKW_GENERATED_PARENT_DIR "${MKW_GENERATED_DIR}" DIRECTORY
 
 set(DATA_INIT_FILE "${MKW_GENERATED_DIR}/data_sections_init.cpp")
 set(DATA_INIT_BLOB_ASM "${MKW_GENERATED_DIR}/data_sections_init_blobs.S")
-if(MKW_PLATFORM_ANDROID AND EXISTS "${DATA_INIT_BLOB_ASM}")
+# Linux as well: the Steam Frame build uses the translation made on Windows.
+if((MKW_PLATFORM_ANDROID OR MKW_PLATFORM_LINUX) AND EXISTS "${DATA_INIT_BLOB_ASM}")
     # The Windows installer generates the blob assembly for PE/COFF. The payload
     # is byte-identical on every platform (the .S only wraps .incbin
     # directives), so rewrite the section syntax for ELF here rather than
@@ -24,6 +25,14 @@ if(MKW_PLATFORM_ANDROID AND EXISTS "${DATA_INIT_BLOB_ASM}")
     file(READ "${DATA_INIT_BLOB_ASM}" MKW_ANDROID_BLOB_ASM_TEXT)
     string(REPLACE ".section .rdata,\"dr\"" ".section .rodata,\"a\",@progbits"
         MKW_ANDROID_BLOB_ASM_ELF "${MKW_ANDROID_BLOB_ASM_TEXT}")
+    # A translation made on another machine than the one compiling it (Windows, then the Steam
+    # Frame's Linux container) may name its blobs by that machine's folder.
+    set(MKW_GENERATED_HOST_DIR "" CACHE STRING
+        "The folder MKW_GENERATED_DIR was on the machine that translated the game, if another")
+    if(MKW_GENERATED_HOST_DIR)
+        string(REPLACE "${MKW_GENERATED_HOST_DIR}" "${MKW_GENERATED_DIR}"
+            MKW_ANDROID_BLOB_ASM_ELF "${MKW_ANDROID_BLOB_ASM_ELF}")
+    endif()
     if(NOT MKW_ANDROID_BLOB_ASM_ELF STREQUAL MKW_ANDROID_BLOB_ASM_TEXT)
         string(APPEND MKW_ANDROID_BLOB_ASM_ELF "\n.section .note.GNU-stack,\"\",@progbits\n")
         set(DATA_INIT_BLOB_ASM "${CMAKE_CURRENT_BINARY_DIR}/data_sections_init_blobs_android.S")
@@ -410,6 +419,12 @@ target_precompile_headers(WiiCompiled PRIVATE
     "${MKW_RUNTIME_SOURCE_DIR}/include/mkw_pch.h")
 if(TARGET mkw_base_sensitive)
     target_sources(WiiCompiled PRIVATE $<TARGET_OBJECTS:mkw_base_sensitive>)
+endif()
+
+if(MKW_PLATFORM_LINUX AND MKW_LINK_WITHOUT_GAME)
+    # The Linux product with an empty stand-in for the game (tools/frame_build.ps1 -WithoutGame):
+    # everything of ours compiled and linked for the target, on a machine with no disc. It cannot run.
+    target_link_options(WiiCompiled PRIVATE "-Wl,--unresolved-symbols=ignore-all")
 endif()
 
 if(MKW_PLATFORM_ANDROID)

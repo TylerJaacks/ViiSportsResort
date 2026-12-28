@@ -51,7 +51,7 @@ powershell -ExecutionPolicy Bypass -File tools\build_dawn_vulkan.ps1
 ## 3. Build the translator and translate the game
 
 ```powershell
-dotnet build src\translator\Translator.sln -c Release
+dotnet build src\translator\src\Translator.Cli\Translator.Cli.csproj -c Release
 ```
 
 ```powershell
